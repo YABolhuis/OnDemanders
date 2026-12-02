@@ -12,8 +12,8 @@ export function LandingHero() {
 
   return (
     <section className="overflow-hidden bg-[#171717] text-[#f4f4f4] [color-scheme:dark]">
-      <div className="page-container grid grid-cols-1 items-start gap-10 pb-14 pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-12 lg:pb-8 lg:pt-0">
-        <div className="@container min-w-0 max-w-xl lg:pt-10">
+      <div className="page-container grid grid-cols-1 items-start gap-10 pb-14 pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-center lg:gap-12 lg:pb-8 lg:pt-0">
+        <div className="@container min-w-0 max-w-xl">
           <EyebrowBadge className="hero-rise">{heroEyebrow}</EyebrowBadge>
 
           <h1 className="hero-rise hero-rise-delay-1 mt-5 w-full font-display text-[clamp(1.45rem,5.5cqw,2.75rem)] font-medium leading-[1.02] tracking-[-0.04em]">

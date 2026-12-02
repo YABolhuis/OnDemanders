@@ -1,10 +1,10 @@
 "use client";
 
-import { ArrowUpRight, X } from "lucide-react";
+import { X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { signOut } from "@/lib/auth-actions";
-import { ACCOUNT_HOME, LOGIN_PATH, ONBOARDING_PATH } from "@/lib/auth-routes";
+import { ACCOUNT_HOME, ONBOARDING_PATH } from "@/lib/auth-routes";
 import { DOWNLOAD_PATH } from "@/lib/downloads";
 
 const links = [{ label: "Pricing", href: "#pricing" }] as const;
@@ -131,12 +131,7 @@ export function MobileMenu({ signedIn = false }: { signedIn?: boolean }) {
                 Log out
               </button>
             </form>
-          ) : (
-            <Link href={LOGIN_PATH} className={secondaryLinkClass} onClick={() => setOpen(false)}>
-              Login
-              <ArrowUpRight className="size-4" aria-hidden />
-            </Link>
-          )}
+          ) : null}
         </div>
       </div>
     </>

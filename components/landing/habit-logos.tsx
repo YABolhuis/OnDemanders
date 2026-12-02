@@ -1,4 +1,4 @@
-const ink = "#1c1d3a";
+const ink = "#f4f4f4";
 
 function FocusLogo() {
   const rays = Array.from({ length: 12 }, (_, i) => (i * 360) / 12);

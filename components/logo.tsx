@@ -12,7 +12,7 @@ export function Logo({ href = "/" }: LogoProps) {
         alt=""
         width={1073}
         height={127}
-        className="h-5 w-auto sm:h-8"
+        className="h-3.5 w-auto sm:h-4"
       />
     </Link>
   );

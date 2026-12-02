@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { Logo } from "@/components/logo";
 import { MobileMenu } from "@/components/mobile-menu";
 import { signOut } from "@/lib/auth-actions";
-import { ACCOUNT_HOME, LOGIN_PATH, ONBOARDING_PATH } from "@/lib/auth-routes";
+import { ACCOUNT_HOME, ONBOARDING_PATH } from "@/lib/auth-routes";
 import { DOWNLOAD_PATH } from "@/lib/downloads";
 
 /** Shares the page gutter with the landing sections so the logo lines up with the hero. */
@@ -25,9 +25,9 @@ const outlineButtonClass =
 
 /**
  * Dark bar for the homepage, same #171717 as the page, so the white wordmark stays visible.
- * Pricing scrolls to the pricing table on this page. Download, Login, and the consumer link sit
- * in the bar. On a phone those links move into the side menu, the consumer link leaves the bar,
- * and a three-line button sits beside Login. The bar stays pinned while a phone scrolls.
+ * Pricing scrolls to the pricing table on this page. Download and the consumer link sit in the
+ * bar. On a phone those links move into the side menu, the consumer link leaves the bar, and a
+ * three-line button sits at the right. The bar stays pinned while a phone scrolls.
  */
 export function HomeHeader({ signedIn = false }: { signedIn?: boolean }) {
   return (
@@ -50,11 +50,7 @@ export function HomeHeader({ signedIn = false }: { signedIn?: boolean }) {
                 Log out
               </button>
             </form>
-          ) : (
-            <Link href={LOGIN_PATH} className={outlineButtonClass}>
-              Login
-            </Link>
-          )}
+          ) : null}
           <Link
             href={signedIn ? ACCOUNT_HOME : ONBOARDING_PATH}
             className="hidden items-center gap-1 whitespace-nowrap rounded-[2px] bg-[#006239] px-4 py-2 text-[14px] font-medium leading-5 text-white outline-none transition-colors hover:bg-[#005530] focus-visible:ring-2 focus-visible:ring-white/70 sm:inline-flex"

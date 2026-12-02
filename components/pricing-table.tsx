@@ -59,14 +59,14 @@ export function PricingTable({ checkout = false, wide = false }: { checkout?: bo
       {plans.map((plan, index) => (
         <article
           key={plan.id}
-          className={`flex flex-col border border-[#e3e3e3] bg-white px-5 pb-5 pt-[18px] ${
+          className={`flex flex-col border border-white/15 bg-[#171717] px-5 pb-5 pt-[18px] ${
             index < plans.length - 1 ? "border-b-0 md:border-b md:border-r-0" : ""
           }`}
         >
           <header className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-2">
               <PlanMark tone={plan.tone} />
-              <h2 className="text-[15px] font-semibold leading-none tracking-tight text-[#1a1a1a]">
+              <h2 className="text-[15px] font-semibold leading-none tracking-tight text-[#f4f4f4]">
                 {plan.name}
               </h2>
             </div>
@@ -77,12 +77,12 @@ export function PricingTable({ checkout = false, wide = false }: { checkout?: bo
             ) : null}
           </header>
 
-          <p className="mt-5 text-[32px] font-semibold leading-none tracking-tight text-[#151515]">
+          <p className="mt-5 text-[32px] font-semibold leading-none tracking-tight text-[#f4f4f4]">
             {plan.price}
           </p>
           <p className="mt-1.5 text-[13px] leading-none text-[#9a9a9a]">
             {plan.cadence}
-            {plan.billing ? <span className="text-[#5c5c5c]"> · {plan.billing}</span> : null}
+            {plan.billing ? <span className="text-[#c8c8c8]"> · {plan.billing}</span> : null}
           </p>
 
           {checkout ? (

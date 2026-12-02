@@ -34,12 +34,12 @@ export function LandingHero() {
   const lines = headline.split("\n");
 
   return (
-    <section className="overflow-hidden bg-white text-[#1a1a1a] [color-scheme:light]">
+    <section className="overflow-hidden bg-[#171717] text-[#f4f4f4] [color-scheme:dark]">
       <div className="page-container grid grid-cols-1 items-center gap-10 pb-12 pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:pb-16 lg:pt-0 xl:gap-14">
         <div className="min-w-0 max-w-xl">
           <EyebrowBadge className="hero-rise">{heroEyebrow}</EyebrowBadge>
 
-          <h1 className="hero-rise hero-rise-delay-1 mt-5 w-full font-display text-[min(1.95rem,calc((100vw-3.25rem)/11.7))] font-semibold leading-[1.15] tracking-tight text-[#1a1a1a] sm:text-[clamp(1.95rem,2.25vw,2.4rem)]">
+          <h1 className="hero-rise hero-rise-delay-1 mt-5 w-full font-display text-[min(1.95rem,calc((100vw-3.25rem)/11.7))] font-semibold leading-[1.15] tracking-tight text-[#f4f4f4] sm:text-[clamp(1.95rem,2.25vw,2.4rem)]">
             {lines.map((line) => (
               <span key={line} className="block whitespace-nowrap sm:whitespace-normal">
                 <TitleLine line={line} />
@@ -47,7 +47,7 @@ export function LandingHero() {
             ))}
           </h1>
 
-          <p className="hero-rise hero-rise-delay-2 mt-4 max-w-xl text-[14.5px] leading-relaxed text-[#5c5c5c]">
+          <p className="hero-rise hero-rise-delay-2 mt-4 max-w-xl text-[14.5px] leading-relaxed text-[#c8c8c8]">
             {supporting}
           </p>
 
@@ -60,19 +60,19 @@ export function LandingHero() {
                 {cta.heroLabel}
                 <ChevronRight className="size-4" aria-hidden />
               </Link>
-              <p className="text-[12.5px] leading-none text-[#6b6b6b]">{cta.heroNote}</p>
+              <p className="text-[12.5px] leading-none text-[#c8c8c8]">{cta.heroNote}</p>
             </div>
             <div className="flex h-10 shrink-0 items-center gap-2 sm:gap-3">
               <TrustpilotStar className="size-7 shrink-0 sm:size-8" />
               <div>
                 <div className="flex items-center gap-1 leading-none">
-                  <span className="text-[15px] font-semibold leading-none text-[#1a1a1a] sm:text-[17px]">
+                  <span className="text-[15px] font-semibold leading-none text-[#f4f4f4] sm:text-[17px]">
                     {reviews.rating}/{reviews.ratingMax}
                   </span>
                   <Stars className="size-3.5 sm:size-4" />
                 </div>
-                <p className="mt-0.5 text-[12px] leading-none text-[#6b6b6b] sm:text-[13px]">
-                  Based on <span className="font-semibold text-[#1a1a1a]">{reviews.reviewCount}</span>{" "}
+                <p className="mt-0.5 text-[12px] leading-none text-[#c8c8c8] sm:text-[13px]">
+                  Based on <span className="font-semibold text-[#f4f4f4]">{reviews.reviewCount}</span>{" "}
                   reviews
                 </p>
               </div>

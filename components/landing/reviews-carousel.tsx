@@ -23,9 +23,9 @@ export function ReviewsCarousel() {
   }
 
   return (
-    <section className="bg-[linear-gradient(to_bottom,#ffffff_0,#fafafa_16rem,#f7f7f7_26rem,#f7f7f7_100%)]">
+    <section className="bg-[#171717]">
       <div className="page-container pb-24 pt-20">
-        <SectionHeading eyebrow={eyebrow} heading={heading} intro={intro} />
+        <SectionHeading eyebrow={eyebrow} heading={heading} intro={intro} onDark />
 
         <ul
           ref={trackRef}
@@ -34,25 +34,25 @@ export function ReviewsCarousel() {
           {items.map((review) => (
             <li
               key={review.quote}
-              className="flex shrink-0 basis-[88%] snap-start flex-col rounded-[4px] bg-white p-7 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:basis-[calc((100%-1rem)/2)] lg:basis-[calc((100%-2rem)/3)]"
+              className="flex shrink-0 basis-[88%] snap-start flex-col rounded-[4px] border border-white/15 bg-[#171717] p-7 sm:basis-[calc((100%-1rem)/2)] lg:basis-[calc((100%-2rem)/3)]"
             >
               <div className="flex items-center gap-2.5">
                 <TrustpilotStar className="size-5" />
                 <Stars className="size-3.5" />
               </div>
 
-              <blockquote className="mt-6 text-[15px] font-medium leading-relaxed text-[#1a1a1a]">
+              <blockquote className="mt-6 text-[15px] font-medium leading-relaxed text-[#f4f4f4]">
                 &ldquo;{review.quote}&rdquo;
               </blockquote>
 
               <div className="mt-auto flex items-center gap-3 pt-10">
-                <span className="block size-9 shrink-0 rounded-full bg-[#e9e9e9]" aria-hidden />
+                <span className="block size-9 shrink-0 rounded-full bg-white/15" aria-hidden />
                 <div>
-                  <p className="text-[13.5px] font-semibold leading-tight text-[#1a1a1a]">
+                  <p className="text-[13.5px] font-semibold leading-tight text-[#f4f4f4]">
                     {review.name}
                   </p>
                   {review.role ? (
-                    <p className="mt-0.5 text-[12.5px] leading-tight text-[#6b6b6b]">{review.role}</p>
+                    <p className="mt-0.5 text-[12.5px] leading-tight text-[#c8c8c8]">{review.role}</p>
                   ) : null}
                 </div>
               </div>

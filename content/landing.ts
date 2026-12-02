@@ -11,16 +11,14 @@ import { ONBOARDING_PATH } from "@/lib/auth-routes";
 export const landingContent = {
   /** Pill above the hero heading. */
   heroEyebrow: "Focus App",
-  /** Each `\n` becomes its own line in the hero heading. */
-  headline: "From digital distraction to\ndeep, unbreakable focus.",
+  /** First line is off-white. Each following line is the green accent line. */
+  headline: "Vind klussen in jouw regio.\nVul je agenda met werk dat bij je past.",
   supporting:
-    "Every day, algorithms steal your attention, energy, and goals. Take back control with our advanced blocking system built to break unhealthy digital habits.",
+    "Heb je morgen tijd voor een kleine klus of volgende maand ruimte voor een groter project? Via OnDemanders kom je in contact met opdrachtgevers die jouw vakmanschap zoeken.",
   cta: {
     label: "Get started",
     /** Hero button only. Other sections keep `label`. */
     heroLabel: "Get Started",
-    /** Small line under the hero button. */
-    heroNote: "14-day free trial",
     href: ONBOARDING_PATH,
   },
   reviews: {

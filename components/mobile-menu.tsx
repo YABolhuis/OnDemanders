@@ -5,12 +5,6 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { signOut } from "@/lib/auth-actions";
 import { ACCOUNT_HOME, ONBOARDING_PATH } from "@/lib/auth-routes";
-import { DOWNLOAD_PATH } from "@/lib/downloads";
-
-const links = [{ label: "Pricing", href: "#pricing" }] as const;
-
-const menuLinkClass =
-  "block py-4 text-[16px] font-medium text-[#1a1a1a] outline-none focus-visible:ring-2 focus-visible:ring-[#1a1a1a]/30";
 
 const secondaryLinkClass =
   "inline-flex items-center gap-1 text-[15px] font-medium text-[#1a1a1a] underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-[#1a1a1a]/30";
@@ -19,21 +13,10 @@ const secondaryLinkClass =
 export function MobileMenu({ signedIn = false }: { signedIn?: boolean }) {
   const [open, setOpen] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
-  const pendingHash = useRef<string | null>(null);
   const titleId = useId();
 
   useEffect(() => {
-    if (!open) {
-      const hash = pendingHash.current;
-      if (!hash) return;
-      pendingHash.current = null;
-      // The open menu locks body scroll. Scroll only after that lock is released.
-      document.getElementById(hash.slice(1))?.scrollIntoView();
-      if (window.location.hash !== hash) {
-        window.history.pushState(null, "", hash);
-      }
-      return;
-    }
+    if (!open) return;
     closeRef.current?.focus();
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") setOpen(false);
@@ -84,37 +67,6 @@ export function MobileMenu({ signedIn = false }: { signedIn?: boolean }) {
             <X className="size-6" strokeWidth={1.5} />
           </button>
         </div>
-
-        <nav aria-label="Mobile" className="mt-6">
-          <ul>
-            {links.map((item) => (
-              <li key={item.label} className="border-b border-[#ececec]">
-                {item.href.startsWith("#") ? (
-                  <a
-                    href={item.href}
-                    className={menuLinkClass}
-                    onClick={(event) => {
-                      event.preventDefault();
-                      pendingHash.current = item.href;
-                      setOpen(false);
-                    }}
-                  >
-                    {item.label}
-                  </a>
-                ) : (
-                  <Link href={item.href} className={menuLinkClass} onClick={() => setOpen(false)}>
-                    {item.label}
-                  </Link>
-                )}
-              </li>
-            ))}
-            <li className="border-b border-[#ececec]">
-              <Link href={DOWNLOAD_PATH} className={menuLinkClass} onClick={() => setOpen(false)}>
-                Download
-              </Link>
-            </li>
-          </ul>
-        </nav>
 
         <div className="mt-8 flex flex-col items-center gap-4">
           <Link

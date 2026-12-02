@@ -30,29 +30,23 @@ export const landingContent = {
     blurb:
       "Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore.",
   },
-  useCases: {
-    eyebrow: "Digital habits",
-    heading: "Which habit would you like to change?",
-    intro: "Start with the moments when you wish you could put your phone down.",
-    items: [
-      {
-        title: "Social media",
-        body: "A quick check turns into an hour. Get that time back for the people around you.",
-      },
-      {
-        title: "Impulse shopping",
-        body: "A sale catches your eye. Give yourself time to decide if you really want it.",
-      },
-      {
-        title: "Adult content",
-        body: "You find yourself watching out of habit. Make room for the things you meant to do.",
-      },
-      {
-        title: "Gambling",
-        body: "One more bet is tempting. Give yourself space to step away.",
-      },
-    ],
-  },
+  stats: [
+    {
+      icon: "grid",
+      value: "28%",
+      body: "Predict demand earlier and replenish high performing products before inventory runs out.",
+    },
+    {
+      icon: "network",
+      value: "3× Faster",
+      body: "Automate planning with forecasts and clear recommendations.",
+    },
+    {
+      icon: "house",
+      value: "18% Lower",
+      body: "Identify slow-moving stock earlier and avoid over-ordering products with declining demand.",
+    },
+  ],
   /**
    * Alternating feature rows: the first row puts its artwork on the right, and
    * every following row flips sides. An image with `fill` fills a slightly

@@ -1,14 +1,71 @@
-import { Dices, MessageSquareMore, ShieldCheck, ShoppingCart } from "lucide-react";
-import { SectionHeading } from "@/components/landing/section-heading";
 import { habitLogos } from "@/components/landing/habit-logos";
 import { landingContent } from "@/content/landing";
 
-/** One icon per habit, in the same order as `landingContent.useCases.items`. */
-const itemIcons = [MessageSquareMore, ShoppingCart, ShieldCheck, Dices];
+const iconStroke = "#f2502b";
+
+function StatIcon({ name }: { name: (typeof landingContent.stats)[number]["icon"] }) {
+  if (name === "grid") {
+    return (
+      <svg viewBox="0 0 32 32" className="size-7" fill="none" aria-hidden>
+        <rect x="3" y="3.5" width="9" height="9" rx="1.6" stroke={iconStroke} strokeWidth="1.7" />
+        <rect x="15" y="3.5" width="9" height="9" rx="1.6" stroke={iconStroke} strokeWidth="1.7" />
+        <rect x="3" y="15.5" width="9" height="9" rx="1.6" stroke={iconStroke} strokeWidth="1.7" />
+        <path
+          d="M19.5 17.5v9.2m0 0 3.2-3.2m-3.2 3.2-3.2-3.2"
+          stroke={iconStroke}
+          strokeWidth="1.7"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
+  }
+
+  if (name === "network") {
+    return (
+      <svg viewBox="0 0 32 32" className="size-7" fill="none" aria-hidden>
+        <path
+          d="M10 8.5 16 16m6-7.5L16 16m-6 7.5L16 16m6 7.5L16 16"
+          stroke={iconStroke}
+          strokeWidth="1.7"
+          strokeLinecap="round"
+        />
+        <circle cx="10" cy="8.5" r="2.3" stroke={iconStroke} strokeWidth="1.7" />
+        <circle cx="22" cy="8.5" r="2.3" stroke={iconStroke} strokeWidth="1.7" />
+        <circle cx="10" cy="23.5" r="2.3" stroke={iconStroke} strokeWidth="1.7" />
+        <circle cx="22" cy="23.5" r="2.3" stroke={iconStroke} strokeWidth="1.7" />
+      </svg>
+    );
+  }
+
+  return (
+    <svg viewBox="0 0 32 32" className="size-7" fill="none" aria-hidden>
+      <path
+        d="M5.5 14.2 15 6.2l9.5 8"
+        stroke={iconStroke}
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M8 13.2V24h7.2M22 16.4V24h-4.2"
+        stroke={iconStroke}
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M24.2 8.2v7.4m0 0 2.6-2.6m-2.6 2.6-2.6-2.6"
+        stroke={iconStroke}
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
 
 export function UseCases() {
-  const { eyebrow, heading, intro, items } = landingContent.useCases;
-
   return (
     <>
       <section className="bg-[#171717] [color-scheme:dark]" aria-label="What you get back">
@@ -26,27 +83,24 @@ export function UseCases() {
         </div>
       </section>
 
-      <section className="bg-[#171717] text-[#f4f4f4] [color-scheme:dark]">
+      <section className="bg-[#171717] text-[#f4f4f4] [color-scheme:dark]" aria-label="Results">
         <div className="page-container py-16 sm:py-20">
-          <SectionHeading eyebrow={eyebrow} heading={heading} intro={intro} align="left" onDark />
-
-          <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {items.map((item, index) => {
-              const Icon = itemIcons[index];
-
-              return (
-                <li key={item.title} className="rounded-[12px] border border-white/[0.08] bg-[#1e1e1e] px-6 pb-7 pt-6">
-                  <span className="relative block size-10" aria-hidden>
-                    <span className="absolute bottom-0 right-0 size-8 rounded-full bg-[#fdeee9]" />
-                    <Icon className="relative size-7 text-[#f2502b]" strokeWidth={1.6} />
-                  </span>
-                  <h3 className="mt-8 font-display text-[17px] font-medium tracking-tight text-[#f4f4f4]">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2 max-w-[18rem] text-[13.5px] leading-relaxed text-[#c8c8c8]">{item.body}</p>
-                </li>
-              );
-            })}
+          <ul className="grid overflow-hidden rounded-[12px] border border-white/[0.08] bg-[#1e1e1e] sm:grid-cols-3">
+            {landingContent.stats.map((stat) => (
+              <li
+                key={stat.value}
+                className="px-6 py-8 sm:px-8 [&:not(:first-child)]:border-t [&:not(:first-child)]:border-white/[0.08] sm:[&:not(:first-child)]:border-l sm:[&:not(:first-child)]:border-t-0"
+              >
+                <span className="relative grid size-10 place-items-center">
+                  <span className="absolute size-9 rounded-full bg-[#f2502b]/20" aria-hidden />
+                  <StatIcon name={stat.icon} />
+                </span>
+                <p className="mt-8 font-display text-[28px] font-semibold leading-none tracking-tight text-[#f4f4f4]">
+                  {stat.value}
+                </p>
+                <p className="mt-3 max-w-[18rem] text-[14px] leading-relaxed text-[#c8c8c8]">{stat.body}</p>
+              </li>
+            ))}
           </ul>
         </div>
       </section>

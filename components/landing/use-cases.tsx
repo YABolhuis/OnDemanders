@@ -43,7 +43,7 @@ export function UseCases() {
             {habitLogos.map((Logo, index) => (
               <li
                 key={index}
-                className="flex h-[108px] shrink-0 basis-[44%] snap-start items-center justify-center rounded-[2px] bg-[#171717] px-4 sm:h-[120px] sm:basis-auto lg:h-[148px]"
+                className="flex h-[108px] shrink-0 basis-[44%] snap-start items-center justify-center rounded-[2px] border border-white/[0.08] bg-[#1e1e1e] px-4 sm:h-[120px] sm:basis-auto lg:h-[148px]"
               >
                 <Logo />
               </li>

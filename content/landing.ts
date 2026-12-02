@@ -46,7 +46,7 @@ export const landingContent = {
       value: "18% Lower",
       body: "Identify slow-moving stock earlier and avoid over-ordering products with declining demand.",
     },
-  ],
+  ] as const,
   /**
    * Alternating feature rows: the first row puts its artwork on the right, and
    * every following row flips sides. An image with `fill` fills a slightly

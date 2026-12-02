@@ -55,7 +55,7 @@ export function LandingHero() {
             <div className="flex shrink-0 flex-col items-center gap-1.5">
               <Link
                 href={cta.href}
-                className="inline-flex h-10 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-[2px] bg-[#FA5027] px-4 text-[14px] font-medium text-white outline-none transition-colors hover:bg-[#e1461c] focus-visible:ring-2 focus-visible:ring-[#FA5027]/50 sm:px-5 sm:text-[15px]"
+                className="inline-flex h-10 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-[2px] bg-[#006239] px-4 text-[14px] font-medium text-white outline-none transition-colors hover:bg-[#005530] focus-visible:ring-2 focus-visible:ring-white/70 sm:px-5 sm:text-[15px]"
               >
                 {cta.heroLabel}
                 <ChevronRight className="size-4" aria-hidden />

@@ -28,7 +28,7 @@ export function CoreFeatures() {
 
   return (
     <section className="page-container pt-24">
-      <SectionHeading eyebrow={eyebrow} heading={heading} intro={intro} />
+      <SectionHeading eyebrow={eyebrow} heading={heading} intro={intro} onDark />
 
       <div className="mt-14 grid border-y border-[#e9e9e9] md:grid-cols-2">
         {highlights.map((highlight, index) => {
@@ -46,13 +46,13 @@ export function CoreFeatures() {
               {/* Grows so the artwork below sits at the bottom and both cells line up when one text wraps longer. */}
               <div className="flex-1 pb-8">
                 <div className="flex items-center gap-2.5">
-                  <Icon className="size-[18px] text-[#1a1a1a]" strokeWidth={1.75} aria-hidden />
-                  <h3 className="font-display text-[17px] font-medium tracking-tight text-[#1a1a1a]">
+                  <Icon className="size-[18px] text-[#f4f4f4]" strokeWidth={1.75} aria-hidden />
+                  <h3 className="font-display text-[17px] font-medium tracking-tight text-[#f4f4f4]">
                     {highlight.title}
                   </h3>
                 </div>
 
-                <p className="mt-2 max-w-md text-[13.5px] leading-relaxed text-[#6b6b6b]">
+                <p className="mt-2 max-w-md text-[13.5px] leading-relaxed text-[#c8c8c8]">
                   {highlight.body}
                 </p>
               </div>
@@ -80,9 +80,9 @@ export function CoreFeatures() {
         {platforms.map(({ name, Logo, comingSoon }) => (
           <li key={name} className="flex flex-col items-center gap-2.5">
             <Logo className={`size-11 ${comingSoon ? "opacity-30" : ""}`} />
-            <span className="text-center text-[13px] font-medium leading-none text-[#1a1a1a]">{name}</span>
+            <span className="text-center text-[13px] font-medium leading-none text-[#f4f4f4]">{name}</span>
             {comingSoon ? (
-              <span className="-mt-1.5 text-center text-[11px] font-medium leading-none text-[#6b6b6b]">
+              <span className="-mt-1.5 text-center text-[11px] font-medium leading-none text-[#c8c8c8]">
                 (Coming soon)
               </span>
             ) : null}

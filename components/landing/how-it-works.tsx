@@ -27,7 +27,7 @@ export function HowItWorks() {
 
             <Link
               href={cta.href}
-              className="inline-flex h-10 w-fit shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-[3px] bg-white px-5 text-[15px] font-medium text-[#1a1a1a] outline-none transition-colors hover:bg-white/90 focus-visible:ring-2 focus-visible:ring-white"
+              className="inline-flex h-10 w-fit shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-[3px] bg-[#006239] px-5 text-[15px] font-medium text-white outline-none transition-colors hover:bg-[#005530] focus-visible:ring-2 focus-visible:ring-white/70"
             >
               {cta.label}
               <ChevronRight className="size-4" aria-hidden />

@@ -8,7 +8,7 @@ export function PricingSection() {
 
   return (
     <section id="pricing" className="page-container pb-20 pt-24">
-      <SectionHeading eyebrow={eyebrow} heading={heading} intro={intro} />
+      <SectionHeading eyebrow={eyebrow} heading={heading} intro={intro} onDark />
 
       <div className="mt-12 flex flex-col items-center">
         <PricingTable wide />

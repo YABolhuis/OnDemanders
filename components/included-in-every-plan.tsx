@@ -19,13 +19,13 @@ const features = [
  */
 export function IncludedInEveryPlan({ wide = false }: { wide?: boolean }) {
   return (
-    <div className={`grid w-full gap-6 ${wide ? "" : "max-w-[960px]"} border border-t-0 border-[#e3e3e3] bg-white py-7 md:grid-cols-3 md:gap-0`}>
-      <h3 className="px-5 font-display text-[22px] font-medium leading-tight tracking-tight text-[#151515] md:max-w-[190px]">
+    <div className={`grid w-full gap-6 ${wide ? "" : "max-w-[960px]"} border border-t-0 border-white/15 bg-[#171717] py-7 md:grid-cols-3 md:gap-0`}>
+      <h3 className="px-5 font-display text-[22px] font-medium leading-tight tracking-tight text-[#f4f4f4] md:max-w-[190px]">
         Included in every plan
       </h3>
       <ul className="grid grid-flow-row gap-y-3 px-5 sm:grid-flow-col sm:grid-cols-2 sm:grid-rows-4 sm:gap-x-10 md:col-span-2 md:gap-x-0 md:px-0">
         {features.map((feature) => (
-          <li key={feature} className="flex items-center gap-3 text-[14px] text-[#4a4a4a] md:px-5">
+          <li key={feature} className="flex items-center gap-3 text-[14px] text-[#c8c8c8] md:px-5">
             <Check className="size-4 shrink-0 text-[#9a9a9a]" strokeWidth={1.75} aria-hidden />
             {feature}
           </li>

@@ -30,21 +30,26 @@ export const landingContent = {
     blurb:
       "Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore.",
   },
+  statsHeading: {
+    eyebrow: "Ondemanders voor bedrijven",
+    heading: "Vind klussen die bij je bedrijf passen",
+    intro: "Meld je bedrijf aan en kom rechtstreeks in contact met opdrachtgevers.",
+  },
   stats: [
     {
-      icon: "grid",
-      value: "28%",
-      body: "Predict demand earlier and replenish high performing products before inventory runs out.",
+      icon: "tag",
+      title: "Marktconforme prijzen",
+      body: "Vind klussen tegen realistische marktprijzen en kies de opdrachten die bij je bedrijf passen.",
     },
     {
-      icon: "network",
-      value: "3× Faster",
-      body: "Automate planning with forecasts and clear recommendations.",
+      icon: "shield",
+      title: "Betaling via escrow",
+      body: "De opdrachtgever zet het bedrag vooraf apart. Zo verklein je het risico op wanbetaling.",
     },
     {
-      icon: "house",
-      value: "18% Lower",
-      body: "Identify slow-moving stock earlier and avoid over-ordering products with declining demand.",
+      icon: "return",
+      title: "Vaste, lage contactkosten",
+      body: "Je betaalt een vast, laag bedrag om contact te leggen. Gaat de klus niet door? Dan krijg je dat bedrag terug.",
     },
   ] as const,
   /**

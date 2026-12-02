@@ -51,7 +51,7 @@ export function MobileMenu({ signedIn = false }: { signedIn?: boolean }) {
     <>
       <button
         type="button"
-        className="inline-flex size-10 items-center justify-center rounded-[2px] text-[#1a1a1a] outline-none focus-visible:ring-2 focus-visible:ring-[#1a1a1a]/30 sm:hidden"
+        className="inline-flex size-10 items-center justify-center rounded-[2px] text-white outline-none focus-visible:ring-2 focus-visible:ring-white/50 sm:hidden"
         aria-expanded={open}
         aria-controls="mobile-menu"
         aria-label="Open menu"

@@ -1,4 +1,4 @@
-import { CircleCheck } from "lucide-react";
+import { GreenCheck } from "@/components/landing/green-check";
 import { SectionHeading } from "@/components/landing/section-heading";
 import { landingContent } from "@/content/landing";
 
@@ -36,11 +36,7 @@ export function FeatureRows() {
                   return (
                     <li key={item.title} className="flex items-start gap-3 text-[14px]">
                       {row.markers === "check" ? (
-                        <CircleCheck
-                          className="mt-px size-4 shrink-0 text-gold"
-                          strokeWidth={1.75}
-                          aria-hidden
-                        />
+                        <GreenCheck className="mt-px size-[18px]" />
                       ) : (
                         <span
                           className="mt-[7px] size-1.5 shrink-0 rounded-full bg-gold"

@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { GreenCheck } from "@/components/landing/green-check";
 
 const features = [
   "Unlimited Devices",
@@ -26,7 +26,7 @@ export function IncludedInEveryPlan({ wide = false }: { wide?: boolean }) {
       <ul className="grid grid-flow-row gap-y-3 px-5 sm:grid-flow-col sm:grid-cols-2 sm:grid-rows-4 sm:gap-x-10 md:col-span-2 md:gap-x-0 md:px-0">
         {features.map((feature) => (
           <li key={feature} className="flex items-center gap-3 text-[14px] text-[#c8c8c8] md:px-5">
-            <Check className="size-4 shrink-0 text-[#9a9a9a]" strokeWidth={1.75} aria-hidden />
+            <GreenCheck className="size-4" />
             {feature}
           </li>
         ))}

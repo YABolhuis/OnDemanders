@@ -1,21 +1,13 @@
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { EyebrowBadge } from "@/components/landing/eyebrow-badge";
+import { LandingSignupForm } from "@/components/landing/signup-form";
 import { TrustpilotStar } from "@/components/landing/trustpilot-star";
 import { Stars } from "@/components/landing/stars";
 import { landingContent } from "@/content/landing";
 
 const accentPhrase = "unbreakable focus";
 const accentColor = "#e36745";
-
-const heroImageWidths = [800, 1200, 1600];
-/** Tracks the `page-container` gutters and the two-column grid below. */
-const heroImageSizes =
-  "(min-width: 80rem) 36rem, (min-width: 64rem) calc(55.5vw - 5.8rem), (min-width: 40rem) calc(100vw - 5rem), calc(100vw - 3rem)";
-
-function heroImageSrcSet(format: "avif" | "webp") {
-  return heroImageWidths.map((w) => `/hero/devices-platform-${w}.${format} ${w}w`).join(", ");
-}
 
 function TitleLine({ line }: { line: string }) {
   const index = line.indexOf(accentPhrase);
@@ -35,7 +27,7 @@ export function LandingHero() {
 
   return (
     <section className="overflow-hidden bg-[#171717] text-[#f4f4f4] [color-scheme:dark]">
-      <div className="page-container grid grid-cols-1 items-center gap-10 pb-12 pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:pb-16 lg:pt-0 xl:gap-14">
+      <div className="page-container grid grid-cols-1 items-center gap-10 pb-14 pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,26rem)] lg:gap-16 lg:py-12">
         <div className="min-w-0 max-w-xl">
           <EyebrowBadge className="hero-rise">{heroEyebrow}</EyebrowBadge>
 
@@ -80,26 +72,7 @@ export function LandingHero() {
           </div>
         </div>
 
-        {/*
-          The artwork's background is pure white so it blends into the section. On lg it sits
-          flush against the header; the negative margin trims the few white rows above the red
-          panel in the files so the panel meets the header line. The red back panel ends at
-          97.49% of the image width (the platforms overhang past it), so the shift puts the
-          panel's right edge on the container edge, in line with the header's CTA button.
-        */}
-        <picture className="hero-rise hero-rise-delay-2 block min-w-0 lg:translate-x-[2.51%] lg:self-start lg:overflow-hidden">
-          <source type="image/avif" srcSet={heroImageSrcSet("avif")} sizes={heroImageSizes} />
-          <img
-            src="/hero/devices-platform-1200.webp"
-            srcSet={heroImageSrcSet("webp")}
-            sizes={heroImageSizes}
-            alt="The ReclaimYourBrain app running a focus session on a phone and a desktop monitor"
-            width={1600}
-            height={1448}
-            fetchPriority="high"
-            className="h-auto w-full lg:-mt-[0.3%]"
-          />
-        </picture>
+        <LandingSignupForm />
       </div>
     </section>
   );

@@ -12,14 +12,11 @@ const features = [
 ];
 
 /**
- * Feature box under the pricing table, on the landing page and on /plans. It has no top border
- * because it closes off the table. From md up its columns have no gap and the cards' own padding,
- * so the heading and the two feature columns start where the three plan cards' content starts.
- * Pass the same `wide` as the table above it.
+ * Feature box under the pricing cards. Pass the same `wide` as the table above it.
  */
 export function IncludedInEveryPlan({ wide = false }: { wide?: boolean }) {
   return (
-    <div className={`grid w-full gap-6 ${wide ? "" : "max-w-[960px]"} border border-t-0 border-white/15 bg-[#171717] py-7 md:grid-cols-3 md:gap-0`}>
+    <div className={`mt-3 grid w-full gap-6 rounded-[12px] border border-white/[0.08] bg-[#1e1e1e] py-7 ${wide ? "" : "max-w-[960px]"} md:grid-cols-3 md:gap-0`}>
       <h3 className="px-5 font-display text-[22px] font-medium leading-tight tracking-tight text-[#f4f4f4] md:max-w-[190px]">
         Included in every plan
       </h3>

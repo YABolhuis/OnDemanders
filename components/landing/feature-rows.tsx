@@ -64,7 +64,7 @@ export function FeatureRows() {
               matches the artwork's own background so the seam does not show.
             */}
             <div
-              className={`flex aspect-[4/3] items-center justify-center overflow-hidden ring-1 ring-[#e9e9e9] ${
+              className={`flex aspect-[4/3] items-center justify-center overflow-hidden ring-1 ring-black/10 ${
                 fill ? "-mx-[5%] -my-[3.75%] bg-[#f1efee]" : "rounded-2xl bg-[#f7f7f7]"
               } ${artworkRight ? "" : "md:order-1"}`}
             >

@@ -30,21 +30,17 @@ export function CoreFeatures() {
     <section className="page-container pt-24">
       <SectionHeading eyebrow={eyebrow} heading={heading} intro={intro} onDark />
 
-      <div className="mt-14 grid border-y border-[#e9e9e9] md:grid-cols-2">
+      <div className="mt-14 grid gap-4 md:grid-cols-2">
         {highlights.map((highlight, index) => {
           const Icon = highlightIcons[index];
 
           return (
             <div
               key={highlight.title}
-              className={`flex flex-col pt-8 ${
-                index === 0
-                  ? "md:pr-8"
-                  : "border-t border-[#e9e9e9] md:border-l md:border-t-0 md:pl-8"
-              }`}
+              className="flex flex-col overflow-hidden rounded-[12px] border border-white/[0.08] bg-[#1e1e1e]"
             >
               {/* Grows so the artwork below sits at the bottom and both cells line up when one text wraps longer. */}
-              <div className="flex-1 pb-8">
+              <div className="flex-1 px-6 pb-8 pt-7">
                 <div className="flex items-center gap-2.5">
                   <Icon className="size-[18px] text-[#f4f4f4]" strokeWidth={1.75} aria-hidden />
                   <h3 className="font-display text-[17px] font-medium tracking-tight text-[#f4f4f4]">

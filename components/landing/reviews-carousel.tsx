@@ -34,7 +34,7 @@ export function ReviewsCarousel() {
           {items.map((review) => (
             <li
               key={review.quote}
-              className="flex shrink-0 basis-[88%] snap-start flex-col rounded-[4px] border border-white/15 bg-[#171717] p-7 sm:basis-[calc((100%-1rem)/2)] lg:basis-[calc((100%-2rem)/3)]"
+              className="flex shrink-0 basis-[88%] snap-start flex-col rounded-[12px] border border-white/[0.08] bg-[#1e1e1e] p-7 sm:basis-[calc((100%-1rem)/2)] lg:basis-[calc((100%-2rem)/3)]"
             >
               <div className="flex items-center gap-2.5">
                 <TrustpilotStar className="size-5" />

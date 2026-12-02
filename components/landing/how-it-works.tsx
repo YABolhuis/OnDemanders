@@ -10,7 +10,7 @@ export function HowItWorks() {
     <section className="page-container pb-24 pt-8">
       <div className="red-wash relative overflow-hidden rounded-[10px] p-4 shadow-[0_14px_36px_rgba(120,16,16,0.18)] sm:p-7">
         <span className="red-wash-grain pointer-events-none absolute inset-0" aria-hidden />
-        <div className="relative divide-y divide-white/15 overflow-hidden rounded-[4px] border border-white/15 bg-black/[0.06] lg:grid lg:grid-cols-2 lg:divide-x lg:divide-y-0">
+        <div className="relative divide-y divide-white/10 overflow-hidden rounded-[4px] border border-white/10 bg-black/[0.06] lg:grid lg:grid-cols-2 lg:divide-x lg:divide-y-0">
           <div className="flex flex-col justify-between gap-12 px-6 py-7 text-white sm:px-9 sm:py-8">
             <div>
               <span className="inline-flex w-fit items-center gap-2 rounded-[3px] border border-white/20 bg-black/10 px-2.5 py-1 font-mono text-[12px] uppercase tracking-[0.08em] text-white">
@@ -34,7 +34,7 @@ export function HowItWorks() {
             </Link>
           </div>
 
-          <ol className="flex h-full flex-col divide-y divide-white/15 text-white">
+          <ol className="flex h-full flex-col divide-y divide-white/10 text-white">
             {steps.map((step, index) => (
               <li key={step.title} className="flex flex-1 items-start gap-5 px-5 py-6 sm:gap-9 sm:py-7">
                 <span className="flex h-7 w-9 shrink-0 items-center justify-center rounded-[3px] border border-white/20 bg-white/10 text-[13px] tabular-nums text-white/85">

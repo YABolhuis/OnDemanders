@@ -30,12 +30,12 @@ export function UseCases() {
         <div className="page-container py-16 sm:py-20">
           <SectionHeading eyebrow={eyebrow} heading={heading} intro={intro} align="left" onDark />
 
-          <ul className="mt-10 grid gap-px border border-white/15 bg-white/15 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {items.map((item, index) => {
               const Icon = itemIcons[index];
 
               return (
-                <li key={item.title} className="bg-[#171717] px-6 pb-7 pt-6">
+                <li key={item.title} className="rounded-[12px] border border-white/[0.08] bg-[#1e1e1e] px-6 pb-7 pt-6">
                   <span className="relative block size-10" aria-hidden>
                     <span className="absolute bottom-0 right-0 size-8 rounded-full bg-[#fdeee9]" />
                     <Icon className="relative size-7 text-[#f2502b]" strokeWidth={1.6} />

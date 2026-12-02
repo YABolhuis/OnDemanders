@@ -7,7 +7,7 @@ export function FeatureRows() {
 
   return (
     <section className="page-container pt-40">
-      <SectionHeading eyebrow={eyebrow} heading={heading} intro={intro} />
+      <SectionHeading eyebrow={eyebrow} heading={heading} intro={intro} onDark />
 
       {landingContent.featureRows.map((row, index) => {
         const artworkRight = index % 2 === 0;
@@ -19,12 +19,12 @@ export function FeatureRows() {
             className="grid items-center gap-10 py-16 md:grid-cols-2 lg:gap-16"
           >
             <div className={artworkRight ? undefined : "md:order-2"}>
-              <h2 className="text-[18px] font-semibold leading-snug tracking-tight text-[#1a1a1a]">
+              <h2 className="text-[18px] font-semibold leading-snug tracking-tight text-[#f4f4f4]">
                 {row.heading}
               </h2>
 
               {"body" in row ? (
-                <p className="mt-4 max-w-md text-pretty text-[14.5px] leading-relaxed text-[#5c5c5c]">
+                <p className="mt-4 max-w-md text-pretty text-[14.5px] leading-relaxed text-[#c8c8c8]">
                   {row.body}
                 </p>
               ) : null}
@@ -50,9 +50,9 @@ export function FeatureRows() {
 
                       <div>
                         {label ? (
-                          <p className="font-semibold text-[#1a1a1a]">{label}</p>
+                          <p className="font-semibold text-[#f4f4f4]">{label}</p>
                         ) : null}
-                        <p className={label ? "mt-1 leading-relaxed text-[#5c5c5c]" : "text-[#3d3d3d]"}>
+                        <p className={label ? "mt-1 leading-relaxed text-[#c8c8c8]" : "text-[#e4e4e4]"}>
                           {item.title}
                         </p>
                       </div>

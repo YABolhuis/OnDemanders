@@ -119,7 +119,7 @@ export function MobileMenu({ signedIn = false }: { signedIn?: boolean }) {
         <div className="mt-8 flex flex-col items-center gap-4">
           <Link
             href={signedIn ? ACCOUNT_HOME : ONBOARDING_PATH}
-            className="flex h-11 w-full items-center justify-center rounded-md bg-[#111111] text-[15px] font-medium text-white outline-none transition-colors hover:bg-black focus-visible:ring-2 focus-visible:ring-[#1a1a1a]/40"
+            className="flex h-11 w-full items-center justify-center rounded-md bg-[#006239] text-[15px] font-medium text-white outline-none transition-colors hover:bg-[#005530] focus-visible:ring-2 focus-visible:ring-white/70"
             onClick={() => setOpen(false)}
           >
             {signedIn ? "Go to dashboard" : "Get Started"}

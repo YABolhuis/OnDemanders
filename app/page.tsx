@@ -35,7 +35,7 @@ export const metadata: Metadata = {
 export default function LandingPage() {
   return (
     <div
-      className={`${manrope.variable} ryb-landing min-h-svh bg-white font-sans text-[15px] text-[#5c5c5c] [color-scheme:light]`}
+      className={`${manrope.variable} ryb-landing min-h-svh bg-[#171717] font-sans text-[15px] text-[#d4d4d4] [color-scheme:dark]`}
     >
       <HomeHeader />
       <LandingHero />

@@ -34,7 +34,7 @@ export function CtaBanner({ action = landingContent.ctaBanner.secondary }: { act
         <div className="relative mt-10 flex flex-wrap gap-3 lg:mt-0 lg:shrink-0">
           <Link
             href={action.href}
-            className="inline-flex h-10 items-center gap-1 rounded-[2px] bg-[#111111] px-4 text-[14px] font-medium text-white outline-none transition-colors hover:bg-black focus-visible:ring-2 focus-visible:ring-white"
+            className="inline-flex h-10 items-center gap-1 rounded-[2px] bg-[#006239] px-4 text-[14px] font-medium text-white outline-none transition-colors hover:bg-[#005530] focus-visible:ring-2 focus-visible:ring-white/70"
           >
             {action.label}
             <ChevronRight className="size-4" aria-hidden />

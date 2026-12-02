@@ -83,7 +83,7 @@ function ArrowButton({
       type="button"
       onClick={() => onClick(direction)}
       aria-label={direction === -1 ? "Previous reviews" : "Next reviews"}
-      className="flex size-9 items-center justify-center rounded-[2px] bg-[#e36745] text-white outline-none transition-colors hover:bg-[#d1583a] focus-visible:ring-2 focus-visible:ring-[#e36745]/40 focus-visible:ring-offset-2"
+      className="flex size-9 items-center justify-center rounded-[2px] bg-[#006239] text-white outline-none transition-colors hover:bg-[#005530] focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2"
     >
       <Icon className="size-4" aria-hidden />
     </button>

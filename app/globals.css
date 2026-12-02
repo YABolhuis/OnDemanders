@@ -789,13 +789,14 @@ html.dark .landing-page img.theme-logo {
   }
 }
 
-/* The ported landing stays light when the rest of the app is in dark mode. */
+/* The landing canvas is #171717. White sections keep their own surfaces. */
 html.dark:has(.ryb-landing) {
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 body:has(.ryb-landing) {
-  background-color: #fff;
+  background-color: #171717;
+  color-scheme: dark;
 }
 
 html.dark .ryb-landing.bg-white,

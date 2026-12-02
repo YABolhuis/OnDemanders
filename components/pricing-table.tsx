@@ -12,8 +12,6 @@ const plans: readonly {
   cadence: string;
   cta: string;
   tone: Tone;
-  /** The filled red button. Only the middle card uses it. */
-  highlighted: boolean;
   popular: boolean;
   /** Shown after the cadence, on the same line. */
   billing?: string;
@@ -25,7 +23,6 @@ const plans: readonly {
     cadence: "/per month",
     cta: "Get started",
     tone: "monthly",
-    highlighted: false,
     popular: false,
   },
   {
@@ -35,7 +32,6 @@ const plans: readonly {
     cadence: "per month",
     cta: "Get started",
     tone: "yearly",
-    highlighted: true,
     popular: true,
     billing: "€104.88 billed yearly",
   },
@@ -46,7 +42,6 @@ const plans: readonly {
     cadence: "one-time payment",
     cta: "Get started",
     tone: "lifetime",
-    highlighted: false,
     popular: false,
   },
 ] as const;
@@ -92,12 +87,12 @@ export function PricingTable({ checkout = false, wide = false }: { checkout?: bo
 
           {checkout ? (
             // A plain link: /subscribe is a route handler that leaves for Stripe, nothing to prefetch.
-            <a href={`${SUBSCRIBE_PATH}/${plan.id}`} className={ctaClass(plan.highlighted)}>
+            <a href={`${SUBSCRIBE_PATH}/${plan.id}`} className={planButtonClass}>
               {plan.cta}
               <ChevronRight className="size-3.5" strokeWidth={2.25} aria-hidden />
             </a>
           ) : (
-            <Link href={ONBOARDING_PATH} className={ctaClass(plan.highlighted)}>
+            <Link href={ONBOARDING_PATH} className={planButtonClass}>
               {plan.cta}
               <ChevronRight className="size-3.5" strokeWidth={2.25} aria-hidden />
             </Link>
@@ -108,11 +103,8 @@ export function PricingTable({ checkout = false, wide = false }: { checkout?: bo
   );
 }
 
-function ctaClass(highlighted: boolean) {
-  return highlighted
-    ? "mt-6 inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-[2px] bg-[#ff542a] text-[13.5px] font-medium text-white outline-none transition-colors hover:bg-[#f04820] focus-visible:ring-2 focus-visible:ring-[#ff542a]/50"
-    : "mt-6 inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-[2px] bg-[#f0f0f0] text-[13.5px] font-medium text-[#1a1a1a] outline-none transition-colors hover:bg-[#e6e6e6] focus-visible:ring-2 focus-visible:ring-[#1a1a1a]/20";
-}
+const planButtonClass =
+  "mt-6 inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-[2px] bg-[#006239] text-[13.5px] font-medium text-white outline-none transition-colors hover:bg-[#005530] focus-visible:ring-2 focus-visible:ring-white/70";
 
 function PlanMark({ tone }: { tone: Tone }) {
   const fill = tone === "yearly" ? "#f08a32" : tone === "monthly" ? "#3b88c4" : "#6d5bd0";

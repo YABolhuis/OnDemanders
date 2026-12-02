@@ -42,7 +42,7 @@ export function IosLogo({ className, ...rest }: LogoProps) {
   return (
     <svg
       viewBox="0 0 842.32007 1000.0001"
-      fill="#666"
+      fill="#e8e8e8"
       className={className}
       aria-hidden
       {...rest}

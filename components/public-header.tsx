@@ -21,7 +21,7 @@ const navLinkClass =
   "rounded-sm text-[15px] font-medium text-[#2a2a2a] outline-none transition-colors hover:text-black focus-visible:ring-2 focus-visible:ring-[#1a1a1a]/30";
 
 const outlineButtonClass =
-  "rounded-[2px] border border-[#e3e3e3] bg-white px-4 py-2 text-[14px] font-medium leading-5 text-[#1a1a1a] outline-none transition-colors hover:bg-[#f7f7f7] focus-visible:ring-2 focus-visible:ring-[#1a1a1a]/30";
+  "rounded-[2px] border border-[#006239] bg-[#006239] px-4 py-2 text-[14px] font-medium leading-5 text-white outline-none transition-colors hover:bg-[#005530] focus-visible:ring-2 focus-visible:ring-white/70";
 
 /**
  * White bar for the homepage. Pricing scrolls to the pricing table on this page. Download,
@@ -58,9 +58,9 @@ export function HomeHeader({ signedIn = false }: { signedIn?: boolean }) {
           )}
           <Link
             href={signedIn ? ACCOUNT_HOME : ONBOARDING_PATH}
-            className="hidden items-center gap-1 rounded-[2px] bg-[#111111] px-4 py-2 text-[14px] font-medium leading-5 text-white outline-none transition-colors hover:bg-black focus-visible:ring-2 focus-visible:ring-[#1a1a1a]/40 sm:inline-flex"
+            className="hidden items-center gap-1 whitespace-nowrap rounded-[2px] bg-[#006239] px-4 py-2 text-[14px] font-medium leading-5 text-white outline-none transition-colors hover:bg-[#005530] focus-visible:ring-2 focus-visible:ring-white/70 sm:inline-flex"
           >
-            {signedIn ? "Go to dashboard" : "Get Started"}
+            {signedIn ? "Go to dashboard" : "Voor consumenten"}
             <ChevronRight className="size-4" aria-hidden />
           </Link>
           <MobileMenu signedIn={signedIn} />

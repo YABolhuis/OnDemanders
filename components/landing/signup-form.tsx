@@ -48,8 +48,8 @@ export function LandingSignupForm() {
   }
 
   return (
-    <div className="hero-rise hero-rise-delay-2 w-full max-w-[420px] justify-self-center [color-scheme:light] lg:justify-self-end">
-      <div className="rounded-[12px] bg-[#dfdad6] px-5 py-5 shadow-[0_18px_40px_rgba(0,0,0,0.35)]">
+    <div className="hero-rise hero-rise-delay-2 flex w-full items-center justify-center justify-self-stretch bg-[#02150d] bg-[radial-gradient(circle_at_center,#0b7a46_0%,#01502e_34%,#01311b_64%,#02150d_100%)] p-6 [color-scheme:light] sm:p-8 lg:aspect-square lg:p-10">
+      <div className="w-full max-w-[420px] rounded-[12px] bg-[#dfdad6] px-5 py-5 shadow-[0_18px_40px_rgba(0,0,0,0.35)]">
         {sent ? (
           <p className="py-10 text-center text-[14px] leading-6 text-[#111111]">
             Bedankt. We hebben je gegevens ontvangen en nemen contact met je op.

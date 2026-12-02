@@ -16,7 +16,7 @@ const mobileLinkClass =
  */
 export function LandingFooter() {
   return (
-    <footer className="bg-[#171717] lg:border-t lg:border-white/15">
+    <footer className="bg-[#171717] lg:border-t lg:border-white/[0.08]">
       <div className="page-container pb-8 pt-6 lg:hidden">
         <div className="flex items-center justify-between gap-4 pb-6">
           <p className="text-[13px] text-[#c8c8c8]">© 2026 ReclaimYourBrain</p>
@@ -30,7 +30,7 @@ export function LandingFooter() {
         </div>
         <nav
           aria-label="Legal"
-          className="flex items-center justify-between gap-x-3 border-t border-white/15 pt-6"
+          className="flex items-center justify-between gap-x-3 border-t border-white/[0.08] pt-6"
         >
           <Link href="/privacy" className={mobileLinkClass}>
             Privacy Policy
@@ -44,7 +44,7 @@ export function LandingFooter() {
         </nav>
       </div>
 
-      <div className="page-container hidden h-16 grid-cols-3 divide-x divide-white/15 text-[13px] font-medium text-[#c8c8c8] lg:grid">
+      <div className="page-container hidden h-16 grid-cols-3 divide-x divide-white/[0.08] text-[13px] font-medium text-[#c8c8c8] lg:grid">
         <p className="flex items-center">© 2026 ReclaimYourBrain</p>
         <nav aria-label="Legal" className="flex items-center justify-center gap-x-8">
           <Link href="/privacy" className={linkClass}>

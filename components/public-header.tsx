@@ -31,7 +31,7 @@ const outlineButtonClass =
  */
 export function HomeHeader({ signedIn = false }: { signedIn?: boolean }) {
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#171717] text-white [color-scheme:dark] sm:static">
+    <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#171717] text-white [color-scheme:dark] sm:static">
       <div className="page-container flex h-[76px] items-center justify-between sm:grid sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:gap-4">
         <Logo />
         <nav aria-label="Primary" className="hidden items-center gap-8 sm:flex">

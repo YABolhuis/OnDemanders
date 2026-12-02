@@ -55,13 +55,11 @@ const plans: readonly {
  */
 export function PricingTable({ checkout = false, wide = false }: { checkout?: boolean; wide?: boolean }) {
   return (
-    <div className={`grid w-full grid-cols-1 md:grid-cols-3 ${wide ? "" : "max-w-[960px]"}`}>
-      {plans.map((plan, index) => (
+    <div className={`grid w-full grid-cols-1 gap-3 md:grid-cols-3 ${wide ? "" : "max-w-[960px]"}`}>
+      {plans.map((plan) => (
         <article
           key={plan.id}
-          className={`flex flex-col border border-white/15 bg-[#171717] px-5 pb-5 pt-[18px] ${
-            index < plans.length - 1 ? "border-b-0 md:border-b md:border-r-0" : ""
-          }`}
+          className="flex flex-col rounded-[12px] border border-white/[0.08] bg-[#1e1e1e] px-5 pb-5 pt-[18px]"
         >
           <header className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-2">

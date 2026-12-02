@@ -40,13 +40,13 @@ export default function LandingPage() {
       <HomeHeader />
       <LandingHero />
       <UseCases />
-      <SectionDivider className="border-white/15" />
+      <SectionDivider className="border-white/[0.08]" />
       <FeatureRows />
       <CoreFeatures />
       <PricingSection />
       <HowItWorks />
       <ReviewsCarousel />
-      <SectionDivider className="border-white/15" />
+      <SectionDivider className="border-white/[0.08]" />
       <Faq />
       <CtaBanner />
       <LandingFooter />

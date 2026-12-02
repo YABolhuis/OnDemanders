@@ -6,5 +6,5 @@
  * of a visible scrollbar.
  */
 export function SectionDivider({ className = "border-line" }: { className?: string }) {
-  return <hr className={`border-t ${className}`} />;
+  return <hr className={`h-px border-0 border-t ${className}`} />;
 }

@@ -11,7 +11,7 @@ import { DOWNLOAD_PATH } from "@/lib/downloads";
 export function PublicHeader({ children }: { children?: ReactNode }) {
   return (
     <header className="page-container flex h-[76px] items-center justify-between">
-      <Logo onLight />
+      <Logo />
       {children}
     </header>
   );
@@ -34,7 +34,7 @@ export function HomeHeader({ signedIn = false }: { signedIn?: boolean }) {
   return (
     <header className="sticky top-0 z-40 border-b border-[#e9e9e9] bg-white text-[#1a1a1a] [color-scheme:light] sm:static">
       <div className="page-container flex h-[76px] items-center justify-between sm:grid sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:gap-4">
-        <Logo onLight />
+        <Logo />
         <nav aria-label="Primary" className="hidden items-center gap-8 sm:flex">
           <a href="#pricing" className={navLinkClass}>
             Pricing

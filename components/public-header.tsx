@@ -40,7 +40,7 @@ export function HomeHeader({ signedIn = false }: { signedIn?: boolean }) {
           ) : null}
           <Link
             href={signedIn ? ACCOUNT_HOME : ONBOARDING_PATH}
-            className="hidden items-center gap-1 whitespace-nowrap rounded-[2px] bg-[#006239] px-4 py-2 text-[14px] font-medium leading-5 text-white outline-none transition-colors hover:bg-[#005530] focus-visible:ring-2 focus-visible:ring-white/70 sm:inline-flex"
+            className="hidden items-center gap-1 whitespace-nowrap text-[14px] font-normal leading-5 text-white underline underline-offset-4 outline-none transition-colors hover:text-white/80 focus-visible:ring-2 focus-visible:ring-white/70 sm:inline-flex"
           >
             {signedIn ? "Go to dashboard" : "Voor consumenten"}
             <ChevronRight className="size-4" aria-hidden />

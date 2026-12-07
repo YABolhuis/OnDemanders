@@ -84,6 +84,7 @@ function RootStack() {
           <Stack.Protected guard={!!session && onboarded} redirectTo={home}>
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="chat/[id]" />
+            <Stack.Screen name="profile" />
           </Stack.Protected>
           <Stack.Screen name="auth/callback" />
         </Stack>

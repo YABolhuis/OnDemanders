@@ -1,11 +1,13 @@
 import type { ComponentProps } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { router } from 'expo-router';
 
 import { AppHeader } from '@/components/AppHeader';
 import { Button } from '@/components/Button';
 import { countryFlag, countryName } from '@/lib/countries';
 import { onboardingAnswers, WORK_TYPES } from '@/lib/onboarding';
+import { usePreferences } from '@/lib/preferences';
 import { useSession } from '@/lib/session';
 import { type AccountMode, formatPrice, useTasks } from '@/lib/tasks';
 import { supabase } from '@/lib/supabase';
@@ -42,6 +44,7 @@ export default function AccountScreen() {
   const initial = (email || name).charAt(0).toUpperCase();
   const { mode, balances, setMode } = useTasks();
   const { country, workType } = onboardingAnswers(user);
+  const { home, radiusKm } = usePreferences();
   const workSummary = [
     country && `${countryFlag(country)} ${countryName(country)}`,
     WORK_TYPES.find((option) => option.value === workType)?.title,
@@ -71,8 +74,19 @@ export default function AccountScreen() {
                 {workSummary}
               </Text>
             )}
+            <View style={styles.homeRow}>
+              <Ionicons name="home-outline" size={13} color={home ? colors.inkSoft : colors.muted} />
+              <Text style={[styles.email, styles.homeText, !home && styles.homeUnset]} numberOfLines={1}>
+                {home ? `${home.label} · ${radiusKm} km radius` : 'No home location set'}
+              </Text>
+            </View>
           </View>
-          <Pressable accessibilityRole="button" accessibilityLabel="Edit profile" hitSlop={8}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Edit profile"
+            hitSlop={8}
+            onPress={() => router.push('/profile')}
+          >
             <Ionicons name="pencil" size={18} color={colors.ink} />
           </Pressable>
         </View>
@@ -184,6 +198,19 @@ const styles = StyleSheet.create({
     fontFamily: fonts.body,
     fontSize: 13,
     color: colors.inkSoft,
+  },
+  homeRow: {
+    marginTop: 2,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  homeText: {
+    flexShrink: 1,
+    marginTop: 0,
+  },
+  homeUnset: {
+    color: colors.muted,
   },
   modeCard: {
     paddingHorizontal: 12,

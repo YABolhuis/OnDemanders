@@ -106,6 +106,7 @@ type Work = {
   /** In cents. Mock amounts until payments exist. */
   balances: Record<AccountMode, number>;
   posted: PostedTask[];
+  readNotifications: string[];
 };
 
 const EMPTY: Work = {
@@ -115,6 +116,7 @@ const EMPTY: Work = {
   mode: 'freelancer',
   balances: { freelancer: 0, client: 2500 },
   posted: [],
+  readNotifications: [],
 };
 
 type TasksState = Work & {
@@ -126,6 +128,7 @@ type TasksState = Work & {
   setMode: (mode: AccountMode) => void;
   /** False when the client balance can't cover the price. */
   postTask: (task: Omit<PostedTask, 'id' | 'postedAt'>) => boolean;
+  markNotificationsRead: (ids: string[]) => void;
 };
 
 const TasksContext = createContext<TasksState | null>(null);
@@ -168,7 +171,10 @@ export function TasksProvider({ children }: { children: ReactNode }) {
   }, [work]);
 
   const change = useCallback((update: (data: Work) => Work) => {
-    setWork((current) => ({ ...current, data: update(current.data) }));
+    setWork((current) => {
+      const data = update(current.data);
+      return data === current.data ? current : { ...current, data };
+    });
   }, []);
 
   const accept = useCallback(
@@ -240,9 +246,29 @@ export function TasksProvider({ children }: { children: ReactNode }) {
     [change, work.data.balances.client],
   );
 
+  const markNotificationsRead = useCallback(
+    (ids: string[]) =>
+      change((data) => {
+        const unread = ids.filter((id) => !data.readNotifications.includes(id));
+        return unread.length
+          ? { ...data, readNotifications: [...data.readNotifications, ...unread] }
+          : data;
+      }),
+    [change],
+  );
+
   const value = useMemo(
-    () => ({ ...work.data, accept, send, updateWorkflow, addToBalance, setMode, postTask }),
-    [work.data, accept, send, updateWorkflow, addToBalance, setMode, postTask],
+    () => ({
+      ...work.data,
+      accept,
+      send,
+      updateWorkflow,
+      addToBalance,
+      setMode,
+      postTask,
+      markNotificationsRead,
+    }),
+    [work.data, accept, send, updateWorkflow, addToBalance, setMode, postTask, markNotificationsRead],
   );
 
   return <TasksContext.Provider value={value}>{children}</TasksContext.Provider>;

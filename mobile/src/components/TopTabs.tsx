@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, fonts } from '@/theme';
 
 type Props<T extends string> = {
-  tabs: { key: T; label: string }[];
+  tabs: { key: T; label: string; badge?: number }[];
   active: T;
   onChange: (key: T) => void;
 };
@@ -21,7 +21,14 @@ export function TopTabs<T extends string>({ tabs, active, onChange }: Props<T>) 
             accessibilityRole="tab"
             accessibilityState={{ selected }}
           >
-            <Text style={[styles.label, selected && styles.labelActive]}>{tab.label}</Text>
+            <View style={styles.labelRow}>
+              <Text style={[styles.label, selected && styles.labelActive]}>{tab.label}</Text>
+              {!!tab.badge && (
+                <View style={styles.badge} accessibilityLabel={`${tab.badge} unread`}>
+                  <Text style={styles.badgeText}>{tab.badge}</Text>
+                </View>
+              )}
+            </View>
             <View style={[styles.underline, selected && styles.underlineActive]} />
           </Pressable>
         );
@@ -50,6 +57,25 @@ const styles = StyleSheet.create({
   },
   labelActive: {
     color: colors.ink,
+  },
+  labelRow: {
+    flexDirection: 'row',
+    gap: 6,
+  },
+  badge: {
+    minWidth: 18,
+    height: 18,
+    marginTop: 1,
+    paddingHorizontal: 5,
+    borderRadius: 9,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.primary,
+  },
+  badgeText: {
+    fontFamily: fonts.bodyBold,
+    fontSize: 11,
+    color: colors.primaryText,
   },
   underline: {
     alignSelf: 'stretch',

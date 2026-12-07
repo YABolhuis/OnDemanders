@@ -1,12 +1,13 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router } from 'expo-router';
-import { useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { AppHeader } from '@/components/AppHeader';
 import { EmptyState } from '@/components/EmptyState';
 import { ChatBubbles } from '@/components/Illustrations';
 import { TopTabs } from '@/components/TopTabs';
+import { useNotifications } from '@/lib/notifications';
 import { type Task, taskById, useTasks } from '@/lib/tasks';
 import { colors, fonts } from '@/theme';
 
@@ -16,9 +17,29 @@ function time(at: number) {
   return new Date(at).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
 }
 
+/** The time for today, otherwise the date. */
+function when(at: number) {
+  const date = new Date(at);
+  return date.toDateString() === new Date().toDateString()
+    ? time(at)
+    : date.toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' });
+}
+
 export default function InboxScreen() {
   const [tab, setTab] = useState<Tab>('messages');
-  const { accepted, messages } = useTasks();
+  const { accepted, messages, markNotificationsRead } = useTasks();
+  const { notifications, unread } = useNotifications();
+  const unreadIds = unread.map((item) => item.id);
+  const unreadKey = unreadIds.join(',');
+
+  // Notifications stay marked unread while they are on screen, and count as read once the person
+  // leaves the tab.
+  useFocusEffect(
+    useCallback(() => {
+      if (tab !== 'notifications' || !unreadKey) return;
+      return () => markNotificationsRead(unreadKey.split(','));
+    }, [tab, unreadKey, markNotificationsRead]),
+  );
   const chats = accepted
     .map(taskById)
     .filter((task): task is Task => !!task)
@@ -31,7 +52,7 @@ export default function InboxScreen() {
       <TopTabs
         tabs={[
           { key: 'messages', label: 'Messages' },
-          { key: 'notifications', label: 'Notifications' },
+          { key: 'notifications', label: 'Notifications', badge: unread.length },
         ]}
         active={tab}
         onChange={setTab}
@@ -77,6 +98,31 @@ export default function InboxScreen() {
             subtitle="Chat messages will show up here"
           />
         )
+      ) : notifications.length ? (
+        <FlatList
+          data={notifications}
+          keyExtractor={(item) => item.id}
+          renderItem={({ item }) => {
+            const isUnread = unreadIds.includes(item.id);
+            return (
+              <View style={[styles.row, styles.notification, isUnread && styles.unread]}>
+                <View style={styles.notificationIcon}>
+                  <Ionicons name={item.icon} size={22} color={colors.primaryText} />
+                </View>
+                <View style={styles.rowText}>
+                  <View style={styles.rowTop}>
+                    <Text style={styles.name} numberOfLines={1}>
+                      {item.title}
+                    </Text>
+                    <Text style={styles.time}>{when(item.at)}</Text>
+                  </View>
+                  <Text style={styles.body}>{item.body}</Text>
+                </View>
+                {isUnread && <View style={styles.dot} accessibilityLabel="Unread" />}
+              </View>
+            );
+          }}
+        />
       ) : (
         <EmptyState
           illustration={<Ionicons name="notifications-outline" size={52} color={colors.inkSoft} />}
@@ -143,6 +189,34 @@ const styles = StyleSheet.create({
     fontFamily: fonts.bodyBold,
     fontSize: 13,
     color: colors.primary,
+  },
+  notification: {
+    alignItems: 'flex-start',
+  },
+  unread: {
+    backgroundColor: colors.primarySoft,
+  },
+  notificationIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.header,
+  },
+  body: {
+    marginTop: 2,
+    fontFamily: fonts.body,
+    fontSize: 14,
+    lineHeight: 20,
+    color: colors.inkSoft,
+  },
+  dot: {
+    width: 10,
+    height: 10,
+    marginTop: 6,
+    borderRadius: 5,
+    backgroundColor: colors.primary,
   },
   preview: {
     fontFamily: fonts.body,

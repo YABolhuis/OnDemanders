@@ -1,9 +1,12 @@
-import type { ComponentProps } from 'react';
+import { type ComponentProps, useEffect } from 'react';
 import { Tabs } from 'expo-router';
+import { StyleSheet } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
+import { useNotifications, welcomeOnce } from '@/lib/notifications';
+import { useSession } from '@/lib/session';
 import { useTasks } from '@/lib/tasks';
-import { colors } from '@/theme';
+import { colors, fonts } from '@/theme';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -21,6 +24,13 @@ function tabIcon(outline: IconName, filled: IconName) {
 
 export default function TabsLayout() {
   const client = useTasks().mode === 'client';
+  const { session } = useSession();
+  const { unread } = useNotifications();
+  const user = session?.user;
+
+  useEffect(() => {
+    welcomeOnce(user);
+  }, [user]);
 
   return (
     <Tabs
@@ -61,7 +71,12 @@ export default function TabsLayout() {
       />
       <Tabs.Screen
         name="inbox"
-        options={{ title: 'Inbox', tabBarIcon: tabIcon('chatbox-outline', 'chatbox') }}
+        options={{
+          title: 'Inbox',
+          tabBarIcon: tabIcon('chatbox-outline', 'chatbox'),
+          tabBarBadge: unread.length || undefined,
+          tabBarBadgeStyle: styles.badge,
+        }}
       />
       <Tabs.Screen
         name="account"
@@ -70,3 +85,12 @@ export default function TabsLayout() {
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  badge: {
+    backgroundColor: colors.primary,
+    color: colors.primaryText,
+    fontFamily: fonts.bodyBold,
+    fontSize: 11,
+  },
+});

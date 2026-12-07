@@ -13,27 +13,25 @@ import type { ComponentProps } from 'react';
 
 import { AppHeader } from '@/components/AppHeader';
 import { BottomSheet } from '@/components/BottomSheet';
-import { ExploreMap, type ExploreMapHandle, type MapPin } from '@/components/ExploreMap';
+import { ExploreMap, type ExploreMapHandle } from '@/components/ExploreMap';
 import { TaskCard } from '@/components/TaskCard';
-import { PLACES, useTasks } from '@/lib/tasks';
+import type { MapPoint } from '@/lib/clusters';
+import { TASKS, useTasks } from '@/lib/tasks';
 import { colors, fonts } from '@/theme';
 
-const PINS: MapPin[] = PLACES.map((place) => ({
-  id: place.name,
-  ...place.coordinate,
-  count: place.tasks.length,
-}));
+const POINTS: MapPoint[] = TASKS.map((task) => ({ id: task.id, ...task.coordinate }));
 
 export default function ExploreScreen() {
   const [map, setMap] = useState<ExploreMapHandle | null>(null);
   const onReady = useCallback((handle: ExploreMapHandle) => setMap(handle), []);
-  const [placeName, setPlaceName] = useState<string | null>(null);
+  const [openIds, setOpenIds] = useState<string[]>([]);
   const [sheetOpen, setSheetOpen] = useState(false);
-  const place = PLACES.find((entry) => entry.name === placeName);
+  const shown = TASKS.filter((task) => openIds.includes(task.id));
+  const places = [...new Set(shown.map((task) => task.place))];
   const { accepted, accept } = useTasks();
 
-  const openPlace = useCallback((name: string) => {
-    setPlaceName(name);
+  const openTasks = useCallback((ids: string[]) => {
+    setOpenIds(ids);
     setSheetOpen(true);
   }, []);
 
@@ -47,7 +45,7 @@ export default function ExploreScreen() {
         ]}
       />
       <View style={styles.mapArea}>
-        <ExploreMap onReady={onReady} pins={PINS} onPinPress={openPlace} />
+        <ExploreMap onReady={onReady} points={POINTS} onOpen={openTasks} />
         <MapButton icon="options-outline" label="Filters" style={styles.filters} />
         <MapButton
           icon="locate-outline"
@@ -77,13 +75,14 @@ export default function ExploreScreen() {
       </View>
 
       <BottomSheet visible={sheetOpen} onClose={() => setSheetOpen(false)}>
-        {place && (
+        {shown.length > 0 && (
           <>
             <Text style={styles.sheetTitle}>
-              {place.name} · {place.tasks.length} {place.tasks.length === 1 ? 'task' : 'tasks'}
+              {places.length === 1 ? `${places[0]} · ` : ''}
+              {shown.length} {shown.length === 1 ? 'task' : 'tasks'}
             </Text>
             <ScrollView showsVerticalScrollIndicator={false}>
-              {place.tasks.map((task) => (
+              {shown.map((task) => (
                 <TaskCard
                   key={task.id}
                   task={task}

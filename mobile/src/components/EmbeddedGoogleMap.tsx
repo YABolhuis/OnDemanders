@@ -1,18 +1,25 @@
 import * as Location from 'expo-location';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 
-import type { ExploreMapProps, MapPin } from './ExploreMap';
+import { type Cluster, clusterPoints, shouldOpen } from '@/lib/clusters';
+
+import type { ExploreMapProps } from './ExploreMap';
 import { PIN_HEIGHT, PIN_WIDTH, taskPinSvg } from './TaskPin';
 
-const INITIAL_VIEW = { latitude: 53.28, longitude: 6.6, zoom: 10 };
+const INITIAL_VIEW = { latitude: 52.2, longitude: 5.35, zoom: 7 };
 
-function pinMarkup(pins: MapPin[]) {
-  return pins.map((pin) => ({ ...pin, svg: taskPinSvg(pin.count) }));
+function pinMarkup(clusters: Cluster[]) {
+  return clusters.map((cluster) => ({
+    key: cluster.key,
+    latitude: cluster.latitude,
+    longitude: cluster.longitude,
+    svg: taskPinSvg(cluster.ids.length),
+  }));
 }
 
-function mapHtml(pins: MapPin[]) {
+function mapHtml(clusters: Cluster[]) {
   const { latitude, longitude, zoom } = INITIAL_VIEW;
   return `<!doctype html><html><head>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -36,7 +43,7 @@ window.setPins = function (list) {
   list.forEach(function (pin) {
     L.marker([pin.latitude, pin.longitude], {
       icon: L.divIcon({ className: 'pin', html: pin.svg, iconSize: [${PIN_WIDTH}, ${PIN_HEIGHT}], iconAnchor: [${PIN_WIDTH / 2}, ${PIN_HEIGHT}] })
-    }).on('click', function () { send({ type: 'pin', id: pin.id }); }).addTo(pins);
+    }).on('click', function () { send({ type: 'pin', key: pin.key }); }).addTo(pins);
   });
 };
 window.showMe = function (lat, lng) {
@@ -44,31 +51,35 @@ window.showMe = function (lat, lng) {
   else me = L.marker([lat, lng], { icon: L.divIcon({ className: 'me', iconSize: [16, 16] }), interactive: false }).addTo(map);
   map.setView([lat, lng], 14);
 };
-setPins(${JSON.stringify(pinMarkup(pins))});
+map.on('zoomend', function () { send({ type: 'zoom', zoom: map.getZoom() }); });
+setPins(${JSON.stringify(pinMarkup(clusters))});
 </script></body></html>`;
 }
 
 /**
  * Google Maps without an API key, for Android builds that have no Maps SDK key configured: Leaflet
  * draws Google's map tiles, so it can also show the task pins. Panning and pinch-zoom happen in the
- * WebView; the zoom and locate buttons drive it from outside.
+ * WebView, which reports its zoom level back so the pins can be clustered for it here; the zoom and
+ * locate buttons drive it from outside.
  */
-export function EmbeddedGoogleMap({ onReady, pins, onPinPress }: ExploreMapProps) {
+export function EmbeddedGoogleMap({ onReady, points, onOpen }: ExploreMapProps) {
   const web = useRef<WebView<object>>(null);
+  const [zoom, setZoom] = useState(INITIAL_VIEW.zoom);
+  const clusters = useMemo(() => clusterPoints(points, zoom), [points, zoom]);
   // The page is built once; later pin changes are pushed into it.
-  const [html] = useState(() => mapHtml(pins));
+  const [html] = useState(() => mapHtml(clusters));
   const loaded = useRef(false);
-  const onPinPressRef = useRef(onPinPress);
+  const latest = useRef({ clusters, zoom, onOpen });
 
   useEffect(() => {
-    onPinPressRef.current = onPinPress;
-  }, [onPinPress]);
+    latest.current = { clusters, zoom, onOpen };
+  }, [clusters, zoom, onOpen]);
 
   useEffect(() => {
     if (loaded.current) {
-      web.current?.injectJavaScript(`setPins(${JSON.stringify(pinMarkup(pins))}); true;`);
+      web.current?.injectJavaScript(`setPins(${JSON.stringify(pinMarkup(clusters))}); true;`);
     }
-  }, [pins]);
+  }, [clusters]);
 
   useEffect(() => {
     const run = (script: string) => web.current?.injectJavaScript(`${script}; true;`);
@@ -86,6 +97,20 @@ export function EmbeddedGoogleMap({ onReady, pins, onPinPress }: ExploreMapProps
     });
   }, [onReady]);
 
+  const pressPin = (key: string) => {
+    const { clusters: current, zoom: currentZoom, onOpen: open } = latest.current;
+    const cluster = current.find((entry) => entry.key === key);
+    if (!cluster) return;
+    if (shouldOpen(cluster, currentZoom)) {
+      open(cluster.ids);
+      return;
+    }
+    const { north, south, east, west } = cluster.bounds;
+    web.current?.injectJavaScript(
+      `map.fitBounds([[${south}, ${west}], [${north}, ${east}]], { padding: [70, 70], maxZoom: 17 }); true;`,
+    );
+  };
+
   return (
     <WebView
       ref={web}
@@ -101,8 +126,9 @@ export function EmbeddedGoogleMap({ onReady, pins, onPinPress }: ExploreMapProps
       }}
       onMessage={(event: WebViewMessageEvent) => {
         try {
-          const message = JSON.parse(event.nativeEvent.data) as { type: string; id: string };
-          if (message.type === 'pin') onPinPressRef.current(message.id);
+          const message = JSON.parse(event.nativeEvent.data) as { type: string; key?: string; zoom?: number };
+          if (message.type === 'pin' && message.key) pressPin(message.key);
+          if (message.type === 'zoom' && typeof message.zoom === 'number') setZoom(message.zoom);
         } catch {}
       }}
     />

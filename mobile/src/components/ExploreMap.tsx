@@ -1,8 +1,10 @@
 import Constants, { ExecutionEnvironment } from 'expo-constants';
 import * as Location from 'expo-location';
-import { useEffect, useRef, useState } from 'react';
-import { Platform, StyleSheet } from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Platform, StyleSheet, useWindowDimensions } from 'react-native';
 import MapView, { Marker, PROVIDER_GOOGLE, type Region } from 'react-native-maps';
+
+import { type Cluster, clusterPoints, type MapPoint, shouldOpen, zoomForSpan } from '@/lib/clusters';
 
 import { EmbeddedGoogleMap } from './EmbeddedGoogleMap';
 import { TaskPin } from './TaskPin';
@@ -13,19 +15,19 @@ export type ExploreMapHandle = {
   locate: () => void;
 };
 
-export type MapPin = { id: string; latitude: number; longitude: number; count: number };
-
 export type ExploreMapProps = {
   onReady: (handle: ExploreMapHandle) => void;
-  pins: MapPin[];
-  onPinPress: (id: string) => void;
+  points: MapPoint[];
+  /** A pin was tapped that can't be split up by zooming in further. */
+  onOpen: (ids: string[]) => void;
 };
 
+/** The whole of the Netherlands. */
 export const INITIAL_REGION: Region = {
-  latitude: 53.28,
-  longitude: 6.6,
-  latitudeDelta: 0.45,
-  longitudeDelta: 0.45,
+  latitude: 52.2,
+  longitude: 5.35,
+  latitudeDelta: 3.6,
+  longitudeDelta: 3.6,
 };
 
 const MIN_DELTA = 0.0005;
@@ -40,18 +42,26 @@ export function ExploreMap(props: ExploreMapProps) {
   return nativeMapAvailable ? <NativeMap {...props} /> : <EmbeddedGoogleMap {...props} />;
 }
 
-function NativeMap({ onReady, pins, onPinPress }: ExploreMapProps) {
+function NativeMap({ onReady, points, onOpen }: ExploreMapProps) {
   const map = useRef<MapView>(null);
   const region = useRef<Region>(INITIAL_REGION);
+  const { width } = useWindowDimensions();
+  const [zoom, setZoom] = useState(() => zoomForSpan(INITIAL_REGION.longitudeDelta, width));
   const [hasLocation, setHasLocation] = useState(false);
-  // Android snapshots custom markers; they must track changes until the SVG has drawn once.
-  const [pinsDrawn, setPinsDrawn] = useState(false);
+  const clusters = useMemo(() => clusterPoints(points, Math.floor(zoom)), [points, zoom]);
+  // Android snapshots custom markers; new ones must track changes until their SVG has drawn once.
+  const signature = clusters.map((cluster) => cluster.key).join(',');
+  const [drawn, setDrawn] = useState<string | null>(null);
+  const tracking = drawn !== signature;
 
   useEffect(() => {
     Location.requestForegroundPermissionsAsync().then(({ granted }) => setHasLocation(granted));
-    const timer = setTimeout(() => setPinsDrawn(true), 800);
-    return () => clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDrawn(signature), 800);
+    return () => clearTimeout(timer);
+  }, [signature]);
 
   useEffect(() => {
     const zoomBy = (factor: number) => {
@@ -90,6 +100,21 @@ function NativeMap({ onReady, pins, onPinPress }: ExploreMapProps) {
     });
   }, [onReady]);
 
+  const press = (cluster: Cluster) => {
+    if (shouldOpen(cluster, zoom)) {
+      onOpen(cluster.ids);
+      return;
+    }
+    const { north, south, east, west } = cluster.bounds;
+    map.current?.fitToCoordinates(
+      [
+        { latitude: north, longitude: west },
+        { latitude: south, longitude: east },
+      ],
+      { edgePadding: { top: 120, right: 80, bottom: 120, left: 80 }, animated: true },
+    );
+  };
+
   return (
     <MapView
       ref={map}
@@ -99,6 +124,7 @@ function NativeMap({ onReady, pins, onPinPress }: ExploreMapProps) {
       initialRegion={INITIAL_REGION}
       onRegionChangeComplete={(next) => {
         region.current = next;
+        setZoom(zoomForSpan(next.longitudeDelta, width));
       }}
       showsUserLocation={hasLocation}
       showsMyLocationButton={false}
@@ -106,15 +132,15 @@ function NativeMap({ onReady, pins, onPinPress }: ExploreMapProps) {
       toolbarEnabled={false}
       zoomControlEnabled={false}
     >
-      {pins.map((pin) => (
+      {clusters.map((cluster) => (
         <Marker
-          key={pin.id}
-          coordinate={pin}
+          key={cluster.key}
+          coordinate={cluster}
           anchor={{ x: 0.5, y: 1 }}
-          tracksViewChanges={!pinsDrawn}
-          onPress={() => onPinPress(pin.id)}
+          tracksViewChanges={tracking}
+          onPress={() => press(cluster)}
         >
-          <TaskPin count={pin.count} />
+          <TaskPin count={cluster.ids.length} />
         </Marker>
       ))}
     </MapView>

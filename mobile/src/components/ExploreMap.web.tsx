@@ -2,7 +2,7 @@ import { createElement, useEffect } from 'react';
 
 import type { ExploreMapProps } from './ExploreMap';
 
-export type { ExploreMapHandle, MapPin } from './ExploreMap';
+export type { ExploreMapHandle } from './ExploreMap';
 
 const EMBED_CARD_HEIGHT = 64;
 
@@ -19,7 +19,7 @@ export function ExploreMap({ onReady }: ExploreMapProps) {
     { style: { position: 'absolute', inset: 0, overflow: 'hidden' } },
     createElement('iframe', {
       title: 'Map',
-      src: 'https://maps.google.com/maps?ll=53.28,6.6&z=10&output=embed',
+      src: 'https://maps.google.com/maps?ll=52.25,5.4&z=7&output=embed',
       style: {
         position: 'absolute',
         top: -EMBED_CARD_HEIGHT,

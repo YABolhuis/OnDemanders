@@ -4,6 +4,7 @@ import { type ComponentRef, useCallback, useEffect, useRef, useState } from 'rea
 import {
   ActivityIndicator,
   Dimensions,
+  Keyboard,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -74,6 +75,7 @@ export default function ProfileScreen() {
     }
     setHome(result.home);
     setAddress('');
+    Keyboard.dismiss();
   }
 
   async function save() {

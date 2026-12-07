@@ -89,7 +89,12 @@ export async function homeFromCurrentLocation(): Promise<LocationResult> {
     return { error: 'Allow location access to use your current location.' };
   }
   try {
-    const position = await Location.getCurrentPositionAsync({});
+    // Balanced accuracy relies on network location, which emulators and some devices lack.
+    const position =
+      (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High }).catch(
+        () => null,
+      )) ?? (await Location.getLastKnownPositionAsync());
+    if (!position) throw new Error('No position');
     const coordinate = { latitude: position.coords.latitude, longitude: position.coords.longitude };
     return { home: { ...coordinate, label: (await placeName(coordinate)) ?? 'Current location' } };
   } catch (error) {

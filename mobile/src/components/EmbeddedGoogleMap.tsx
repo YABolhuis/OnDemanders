@@ -9,6 +9,7 @@ import type { ExploreMapProps } from './ExploreMap';
 import { PIN_HEIGHT, PIN_WIDTH, taskPinSvg } from './TaskPin';
 
 const INITIAL_VIEW = { latitude: 52.2, longitude: 5.35, zoom: 7 };
+const FOCUS_ZOOM = 15;
 
 function pinMarkup(clusters: Cluster[]) {
   return clusters.map((cluster) => ({
@@ -69,6 +70,8 @@ export function EmbeddedGoogleMap({ onReady, points, onOpen }: ExploreMapProps) 
   // The page is built once; later pin changes are pushed into it.
   const [html] = useState(() => mapHtml(clusters));
   const loaded = useRef(false);
+  // Scripts sent before the page has loaded would find no map yet, so they wait for it.
+  const queued = useRef<string[]>([]);
   const latest = useRef({ clusters, zoom, onOpen });
 
   useEffect(() => {
@@ -82,10 +85,14 @@ export function EmbeddedGoogleMap({ onReady, points, onOpen }: ExploreMapProps) 
   }, [clusters]);
 
   useEffect(() => {
-    const run = (script: string) => web.current?.injectJavaScript(`${script}; true;`);
+    const run = (script: string) => {
+      if (loaded.current) web.current?.injectJavaScript(`${script}; true;`);
+      else queued.current.push(script);
+    };
     onReady({
       zoomIn: () => run('map.zoomIn()'),
       zoomOut: () => run('map.zoomOut()'),
+      focus: (latitude, longitude) => run(`map.setView([${latitude}, ${longitude}], ${FOCUS_ZOOM})`),
       locate: async () => {
         const { granted } = await Location.requestForegroundPermissionsAsync();
         if (!granted) {
@@ -123,6 +130,9 @@ export function EmbeddedGoogleMap({ onReady, points, onOpen }: ExploreMapProps) 
       overScrollMode="never"
       onLoadEnd={() => {
         loaded.current = true;
+        const scripts = [`setPins(${JSON.stringify(pinMarkup(latest.current.clusters))})`, ...queued.current];
+        queued.current = [];
+        web.current?.injectJavaScript(`${scripts.join('; ')}; true;`);
       }}
       onMessage={(event: WebViewMessageEvent) => {
         try {

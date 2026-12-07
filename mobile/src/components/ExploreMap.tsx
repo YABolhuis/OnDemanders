@@ -13,6 +13,8 @@ export type ExploreMapHandle = {
   zoomIn: () => void;
   zoomOut: () => void;
   locate: () => void;
+  /** Zooms in on one spot far enough that its pins stand apart. */
+  focus: (latitude: number, longitude: number) => void;
 };
 
 export type ExploreMapProps = {
@@ -32,6 +34,7 @@ export const INITIAL_REGION: Region = {
 
 const MIN_DELTA = 0.0005;
 const MAX_DELTA = 90;
+const FOCUS_DELTA = 0.01;
 
 // Expo Go ships its own Google Maps key. A standalone Android build has none yet, and the native
 // Google map crashes without one, so it shows a WebView map instead.
@@ -80,6 +83,11 @@ function NativeMap({ onReady, points, onOpen }: ExploreMapProps) {
     onReady({
       zoomIn: () => zoomBy(0.5),
       zoomOut: () => zoomBy(2),
+      focus: (latitude, longitude) =>
+        map.current?.animateToRegion(
+          { latitude, longitude, latitudeDelta: FOCUS_DELTA, longitudeDelta: FOCUS_DELTA },
+          400,
+        ),
       locate: async () => {
         const { granted } = await Location.requestForegroundPermissionsAsync();
         setHasLocation(granted);

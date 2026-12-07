@@ -9,7 +9,7 @@ const EMBED_CARD_HEIGHT = 64;
 // react-native-maps has no web support; the browser preview embeds Google Maps, without pins.
 export function ExploreMap({ onReady }: ExploreMapProps) {
   useEffect(() => {
-    onReady({ zoomIn: () => {}, zoomOut: () => {}, locate: () => {} });
+    onReady({ zoomIn: () => {}, zoomOut: () => {}, locate: () => {}, focus: () => {} });
   }, [onReady]);
 
   // The embed always shows an "Open in Maps" card in its top-left corner, which would sit under

@@ -14,8 +14,9 @@ export function kilometres(from: Coordinate, to: Coordinate) {
   return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
+/** "800 m" below a kilometre, in steps of 100 m, else whole kilometres. */
 export function formatKm(km: number) {
-  return `${km < 1 ? '< 1' : Math.round(km)} km`;
+  return km < 0.95 ? `${Math.round(km * 10) * 100} m` : `${Math.round(km)} km`;
 }
 
 /**

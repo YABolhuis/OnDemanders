@@ -1,4 +1,5 @@
-import { useCallback, useState } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -16,7 +17,7 @@ import { BottomSheet } from '@/components/BottomSheet';
 import { ExploreMap, type ExploreMapHandle } from '@/components/ExploreMap';
 import { TaskCard } from '@/components/TaskCard';
 import type { MapPoint } from '@/lib/clusters';
-import { TASKS, useTasks } from '@/lib/tasks';
+import { TASKS, taskById, useTasks } from '@/lib/tasks';
 import { colors, fonts } from '@/theme';
 
 const POINTS: MapPoint[] = TASKS.map((task) => ({ id: task.id, ...task.coordinate }));
@@ -34,6 +35,15 @@ export default function ExploreScreen() {
     setOpenIds(ids);
     setSheetOpen(true);
   }, []);
+
+  // "Show on map" in the task list links here with the task to zoom in on.
+  const { task: focusId } = useLocalSearchParams<{ task?: string }>();
+  useEffect(() => {
+    const task = taskById(focusId);
+    if (!map || !task) return;
+    map.focus(task.coordinate.latitude, task.coordinate.longitude);
+    router.setParams({ task: undefined });
+  }, [map, focusId]);
 
   return (
     <View style={styles.screen}>

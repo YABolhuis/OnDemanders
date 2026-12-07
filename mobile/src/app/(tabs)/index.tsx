@@ -1,27 +1,35 @@
 import { router } from 'expo-router';
-import { useMemo } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { type ComponentProps, useMemo, useState } from 'react';
+import { FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { AppHeader } from '@/components/AppHeader';
+import { BottomSheet } from '@/components/BottomSheet';
 import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
 import { OpenBriefcase } from '@/components/Illustrations';
 import { TaskCard } from '@/components/TaskCard';
+import { TaskListItem } from '@/components/TaskListItem';
 import { kilometres, useDevicePosition } from '@/lib/distance';
 import { usePreferences } from '@/lib/preferences';
-import { TASKS, useTasks } from '@/lib/tasks';
+import { type Task, TASKS, useTasks } from '@/lib/tasks';
 import { colors, fonts } from '@/theme';
 
 const editProfile = () => router.push('/profile');
+
+type Listed = { task: Task; km: number | null };
 
 export default function AvailableTasksScreen() {
   const { accepted, accept } = useTasks();
   const { home, radiusKm } = usePreferences();
   const device = useDevicePosition(!home);
   const origin = home ?? device;
+  const [details, setDetails] = useState<Listed | null>(null);
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const [menuTask, setMenuTask] = useState<Listed | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
 
-  const tasks = useMemo(() => {
+  const tasks = useMemo<Listed[]>(() => {
     const measured = TASKS.map((task) => ({
       task,
       km: origin ? kilometres(origin, task.coordinate) : null,
@@ -31,6 +39,20 @@ export default function AvailableTasksScreen() {
       .filter(({ km }) => !home || (km ?? 0) <= radiusKm)
       .sort((a, b) => (a.km ?? 0) - (b.km ?? 0));
   }, [origin, home, radiusKm]);
+
+  const openDetails = (item: Listed) => {
+    setDetails(item);
+    setDetailsOpen(true);
+  };
+
+  const menuActions: { icon: ComponentProps<typeof Ionicons>['name']; label: string; run: (task: Listed) => void }[] = [
+    { icon: 'document-text-outline', label: 'View details', run: openDetails },
+    {
+      icon: 'map-outline',
+      label: 'Show on map',
+      run: ({ task }) => router.navigate({ pathname: '/explore', params: { task: task.id } }),
+    },
+  ];
 
   return (
     <View style={styles.screen}>
@@ -42,29 +64,30 @@ export default function AvailableTasksScreen() {
         ]}
       />
       <View style={styles.filterBar}>
-        <Pressable style={styles.filters} accessibilityRole="button" hitSlop={8}>
+        <Pressable
+          onPress={editProfile}
+          style={styles.filters}
+          accessibilityRole="button"
+          accessibilityLabel={
+            home ? `Filters: within ${radiusKm} km of ${home.label}` : 'Filters: set your home location'
+          }
+          hitSlop={8}
+        >
           <Ionicons name="options-outline" size={20} color={colors.primary} />
           <Text style={styles.filtersLabel}>Filters</Text>
+          {home && (
+            <View style={styles.radius}>
+              <Ionicons name="home-outline" size={12} color={colors.primary} />
+              <Text style={styles.radiusText}>{radiusKm} km</Text>
+            </View>
+          )}
         </Pressable>
         <Text style={styles.count}>
           Showing {tasks.length} {tasks.length === 1 ? 'task' : 'tasks'}
         </Text>
       </View>
 
-      {home ? (
-        <Pressable
-          onPress={editProfile}
-          accessibilityRole="button"
-          accessibilityLabel={`Within ${radiusKm} km of ${home.label}. Change`}
-          style={({ pressed }) => [styles.area, pressed && styles.pressed]}
-        >
-          <Ionicons name="home-outline" size={16} color={colors.inkSoft} />
-          <Text style={styles.areaText} numberOfLines={1}>
-            Within {radiusKm} km of {home.label}
-          </Text>
-          <Text style={styles.areaLink}>Change</Text>
-        </Pressable>
-      ) : (
+      {!home && (
         <Pressable
           onPress={editProfile}
           accessibilityRole="button"
@@ -99,22 +122,70 @@ export default function AvailableTasksScreen() {
         <FlatList
           data={tasks}
           keyExtractor={({ task }) => task.id}
-          contentContainerStyle={styles.list}
+          style={styles.list}
+          contentContainerStyle={styles.listContent}
+          ItemSeparatorComponent={Gap}
           renderItem={({ item }) => (
-            <View style={styles.item}>
-              <TaskCard
-                task={item.task}
-                accepted={accepted.includes(item.task.id)}
-                onAccept={() => accept(item.task.id)}
-                distance={item.km}
-                distanceFrom={home ? 'home' : undefined}
-              />
-            </View>
+            <TaskListItem
+              task={item.task}
+              km={item.km}
+              accepted={accepted.includes(item.task.id)}
+              onPress={() => openDetails(item)}
+              onMenu={() => {
+                setMenuTask(item);
+                setMenuOpen(true);
+              }}
+            />
           )}
         />
       )}
+
+      <BottomSheet visible={detailsOpen} onClose={() => setDetailsOpen(false)}>
+        {details && (
+          <>
+            <Text style={styles.sheetTitle}>{details.task.place}</Text>
+            <ScrollView showsVerticalScrollIndicator={false}>
+              <TaskCard
+                task={details.task}
+                accepted={accepted.includes(details.task.id)}
+                onAccept={() => accept(details.task.id)}
+                distance={details.km}
+                distanceFrom={home ? 'home' : undefined}
+              />
+            </ScrollView>
+          </>
+        )}
+      </BottomSheet>
+
+      <BottomSheet visible={menuOpen} onClose={() => setMenuOpen(false)} fit>
+        {menuTask && (
+          <>
+            <Text style={styles.sheetTitle} numberOfLines={1}>
+              {menuTask.task.title}
+            </Text>
+            {menuActions.map((action) => (
+              <Pressable
+                key={action.label}
+                accessibilityRole="button"
+                onPress={() => {
+                  setMenuOpen(false);
+                  action.run(menuTask);
+                }}
+                style={({ pressed }) => [styles.menuRow, pressed && styles.pressed]}
+              >
+                <Ionicons name={action.icon} size={21} color={colors.ink} />
+                <Text style={styles.menuLabel}>{action.label}</Text>
+              </Pressable>
+            ))}
+          </>
+        )}
+      </BottomSheet>
     </View>
   );
+}
+
+function Gap() {
+  return <View style={styles.gap} />;
 }
 
 const styles = StyleSheet.create({
@@ -142,31 +213,25 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: colors.primary,
   },
+  radius: {
+    marginLeft: 8,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    borderRadius: 4,
+    backgroundColor: colors.primarySoft,
+  },
+  radiusText: {
+    fontFamily: fonts.bodyBold,
+    fontSize: 12,
+    color: colors.primary,
+  },
   count: {
     fontFamily: fonts.body,
     fontSize: 15,
     color: colors.muted,
-  },
-  area: {
-    height: 40,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 14,
-    backgroundColor: colors.surface,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.line,
-  },
-  areaText: {
-    flex: 1,
-    fontFamily: fonts.body,
-    fontSize: 14,
-    color: colors.inkSoft,
-  },
-  areaLink: {
-    fontFamily: fonts.bodyBold,
-    fontSize: 14,
-    color: colors.primary,
   },
   banner: {
     margin: 12,
@@ -207,19 +272,36 @@ const styles = StyleSheet.create({
     opacity: 0.8,
   },
   list: {
-    paddingTop: 8,
-    paddingBottom: 16,
+    backgroundColor: colors.input,
   },
-  item: {
-    marginBottom: 8,
-    paddingHorizontal: 20,
-    paddingVertical: 16,
-    backgroundColor: colors.surface,
+  listContent: {
+    paddingTop: 8,
+    paddingBottom: 8,
+  },
+  gap: {
+    height: 8,
   },
   emptyButton: {
     alignSelf: 'center',
     height: 42,
     marginTop: 18,
     paddingHorizontal: 24,
+  },
+  sheetTitle: {
+    marginBottom: 14,
+    fontFamily: fonts.title,
+    fontSize: 15,
+    color: colors.muted,
+  },
+  menuRow: {
+    height: 52,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+  },
+  menuLabel: {
+    fontFamily: fonts.body,
+    fontSize: 15,
+    color: colors.ink,
   },
 });

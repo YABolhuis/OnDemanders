@@ -102,7 +102,7 @@ export default function AvailableTasksScreen() {
       )}
 
       {tasks.length > 0 ? (
-        <TaskList items={tasks} fromHome={!!home} bottomInset={keyboard} />
+        <TaskList items={tasks} bottomInset={keyboard} />
       ) : (
         <View style={[styles.empty, { paddingBottom: keyboard }]}>
           {search && nearby.length > 0 ? (

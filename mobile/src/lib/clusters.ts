@@ -17,7 +17,8 @@ const RADIUS_PX = 56;
 /** From this zoom level on, a tap opens the tasks instead of zooming further. */
 export const OPEN_ZOOM = 16;
 
-function project(latitude: number, longitude: number, zoom: number) {
+/** Web-map pixel position at this zoom level, as used by map tiles of 256 pixels. */
+export function project(latitude: number, longitude: number, zoom: number) {
   const scale = 256 * 2 ** zoom;
   const sin = Math.sin((latitude * Math.PI) / 180);
   return {

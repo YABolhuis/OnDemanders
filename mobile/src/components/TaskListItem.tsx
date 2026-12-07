@@ -18,7 +18,8 @@ export function TaskListItem({
   km: number | null;
   accepted: boolean;
   onPress: () => void;
-  onMenu: () => void;
+  /** Without it the row has no three-dots menu. */
+  onMenu?: () => void;
 }) {
   return (
     <Pressable
@@ -44,15 +45,17 @@ export function TaskListItem({
           <Text style={styles.price}>{formatPrice(task.price)}</Text>
         </View>
         <FavouriteButton task={task} />
-        <Pressable
-          onPress={onMenu}
-          accessibilityRole="button"
-          accessibilityLabel={`More options for ${task.title}`}
-          hitSlop={10}
-          style={styles.menu}
-        >
-          <Ionicons name="ellipsis-vertical" size={20} color={colors.ink} />
-        </Pressable>
+        {onMenu && (
+          <Pressable
+            onPress={onMenu}
+            accessibilityRole="button"
+            accessibilityLabel={`More options for ${task.title}`}
+            hitSlop={10}
+            style={styles.menu}
+          >
+            <Ionicons name="ellipsis-vertical" size={20} color={colors.ink} />
+          </Pressable>
+        )}
       </View>
 
       <View style={styles.footer}>

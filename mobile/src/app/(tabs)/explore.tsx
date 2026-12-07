@@ -15,8 +15,10 @@ import type { ComponentProps } from 'react';
 import { AppHeader } from '@/components/AppHeader';
 import { BottomSheet } from '@/components/BottomSheet';
 import { ExploreMap, type ExploreMapHandle } from '@/components/ExploreMap';
-import { TaskCard } from '@/components/TaskCard';
+import { openTask } from '@/components/TaskList';
+import { TaskListItem } from '@/components/TaskListItem';
 import type { MapPoint } from '@/lib/clusters';
+import { nearestFirst, useTaskOrigin } from '@/lib/nearby';
 import { TASKS, taskById, useTasks } from '@/lib/tasks';
 import { colors, fonts } from '@/theme';
 
@@ -29,9 +31,15 @@ export default function ExploreScreen() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const shown = TASKS.filter((task) => openIds.includes(task.id));
   const places = [...new Set(shown.map((task) => task.place))];
-  const { accepted, accept } = useTasks();
+  const { accepted } = useTasks();
+  const { origin } = useTaskOrigin();
 
+  // Tasks on the same spot can't be split by zooming, so those are listed in a sheet first.
   const openTasks = useCallback((ids: string[]) => {
+    if (ids.length === 1) {
+      openTask(ids[0]);
+      return;
+    }
     setOpenIds(ids);
     setSheetOpen(true);
   }, []);
@@ -92,13 +100,18 @@ export default function ExploreScreen() {
               {shown.length} {shown.length === 1 ? 'task' : 'tasks'}
             </Text>
             <ScrollView showsVerticalScrollIndicator={false}>
-              {shown.map((task) => (
-                <TaskCard
-                  key={task.id}
-                  task={task}
-                  accepted={accepted.includes(task.id)}
-                  onAccept={() => accept(task.id)}
-                />
+              {nearestFirst(shown, origin).map(({ task, km }) => (
+                <View key={task.id} style={styles.sheetRow}>
+                  <TaskListItem
+                    task={task}
+                    km={km}
+                    accepted={accepted.includes(task.id)}
+                    onPress={() => {
+                      setSheetOpen(false);
+                      openTask(task.id);
+                    }}
+                  />
+                </View>
               ))}
             </ScrollView>
           </>
@@ -182,6 +195,11 @@ const styles = StyleSheet.create({
     height: StyleSheet.hairlineWidth,
     marginHorizontal: 6,
     backgroundColor: colors.line,
+  },
+  sheetRow: {
+    marginHorizontal: -20,
+    borderBottomWidth: 8,
+    borderBottomColor: colors.input,
   },
   sheetTitle: {
     marginBottom: 14,

@@ -86,6 +86,7 @@ function RootStack() {
             <Stack.Screen name="chat/[id]" />
             <Stack.Screen name="profile" />
             <Stack.Screen name="favourites" />
+            <Stack.Screen name="task/[id]" />
           </Stack.Protected>
           <Stack.Screen name="auth/callback" />
         </Stack>

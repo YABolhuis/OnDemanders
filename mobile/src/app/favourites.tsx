@@ -18,7 +18,7 @@ function goBack() {
 export default function FavouritesScreen() {
   const insets = useSafeAreaInsets();
   const { favourites } = useTasks();
-  const { home, origin } = useTaskOrigin();
+  const { origin } = useTaskOrigin();
   // Unlike Available Tasks, favourites stay listed however far away they are.
   const items = useMemo(
     () => nearestFirst(TASKS.filter((task) => favourites.includes(task.id)), origin),
@@ -45,7 +45,7 @@ export default function FavouritesScreen() {
       </View>
 
       {items.length > 0 ? (
-        <TaskList items={items} fromHome={!!home} bottomInset={insets.bottom} />
+        <TaskList items={items} bottomInset={insets.bottom} />
       ) : (
         <EmptyState
           illustration={<Ionicons name="heart-outline" size={48} color={colors.muted} />}

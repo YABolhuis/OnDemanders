@@ -1,10 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { type ComponentProps, useState } from 'react';
-import { FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { BottomSheet } from '@/components/BottomSheet';
-import { TaskCard } from '@/components/TaskCard';
 import { TaskListItem } from '@/components/TaskListItem';
 import type { ListedTask } from '@/lib/nearby';
 import { useTasks } from '@/lib/tasks';
@@ -17,31 +16,20 @@ type MenuAction = {
 };
 
 /**
- * Full-width task rows. Tapping one opens its details with Accept; the three dots open a menu.
+ * Full-width task rows. Tapping one opens its details page; the three dots open a menu.
  * `bottomInset` keeps the last rows reachable above the keyboard.
  */
-export function TaskList({
-  items,
-  fromHome,
-  bottomInset = 0,
-}: {
-  items: ListedTask[];
-  fromHome: boolean;
-  bottomInset?: number;
-}) {
-  const { accepted, accept } = useTasks();
-  const [details, setDetails] = useState<ListedTask | null>(null);
-  const [detailsOpen, setDetailsOpen] = useState(false);
+export function openTask(id: string) {
+  router.push({ pathname: '/task/[id]', params: { id } });
+}
+
+export function TaskList({ items, bottomInset = 0 }: { items: ListedTask[]; bottomInset?: number }) {
+  const { accepted } = useTasks();
   const [menuItem, setMenuItem] = useState<ListedTask | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const openDetails = (item: ListedTask) => {
-    setDetails(item);
-    setDetailsOpen(true);
-  };
-
   const menuActions: MenuAction[] = [
-    { icon: 'document-text-outline', label: 'View details', run: openDetails },
+    { icon: 'document-text-outline', label: 'View details', run: ({ task }) => openTask(task.id) },
     {
       icon: 'map-outline',
       label: 'Show on map',
@@ -64,7 +52,7 @@ export function TaskList({
             task={item.task}
             km={item.km}
             accepted={accepted.includes(item.task.id)}
-            onPress={() => openDetails(item)}
+            onPress={() => openTask(item.task.id)}
             onMenu={() => {
               setMenuItem(item);
               setMenuOpen(true);
@@ -72,23 +60,6 @@ export function TaskList({
           />
         )}
       />
-
-      <BottomSheet visible={detailsOpen} onClose={() => setDetailsOpen(false)}>
-        {details && (
-          <>
-            <Text style={styles.sheetTitle}>{details.task.place}</Text>
-            <ScrollView showsVerticalScrollIndicator={false}>
-              <TaskCard
-                task={details.task}
-                accepted={accepted.includes(details.task.id)}
-                onAccept={() => accept(details.task.id)}
-                distance={details.km}
-                distanceFrom={fromHome ? 'home' : undefined}
-              />
-            </ScrollView>
-          </>
-        )}
-      </BottomSheet>
 
       <BottomSheet visible={menuOpen} onClose={() => setMenuOpen(false)} fit>
         {menuItem && (

@@ -9,9 +9,10 @@ import {
   useState,
 } from 'react';
 
+import type { Coordinate } from '@/lib/distance';
 import { useSession } from '@/lib/session';
 
-export type Coordinate = { latitude: number; longitude: number };
+export type { Coordinate };
 
 export type Task = {
   id: string;
@@ -40,6 +41,42 @@ export const TASKS: Task[] = [
     coordinate: { latitude: 53.3923, longitude: 6.5609 },
     client: 'Jan de Vries',
     description: 'Mow the back garden, about 80 m². The mower is in the shed.',
+  },
+  {
+    id: 'winsum-moving',
+    title: 'Carry boxes to the attic',
+    price: 3500,
+    category: 'Moving',
+    icon: 'cube',
+    place: 'Winsum',
+    address: 'Hoofdstraat, Winsum',
+    coordinate: { latitude: 53.3297, longitude: 6.5186 },
+    client: 'Anouk Bakker',
+    description: 'About 20 moving boxes from the hallway up to the attic. Narrow stairs, nothing heavy.',
+  },
+  {
+    id: 'middelstum-windows',
+    title: 'Clean the windows',
+    price: 4000,
+    category: 'Cleaning',
+    icon: 'sparkles',
+    place: 'Middelstum',
+    address: 'Burgemeester Bulthuisstraat, Middelstum',
+    coordinate: { latitude: 53.3476, longitude: 6.6412 },
+    client: 'Pieter Smit',
+    description: 'Inside and outside of a detached house, ten windows. Ladder and bucket are there.',
+  },
+  {
+    id: 'groningen-wardrobe',
+    title: 'Assemble a wardrobe',
+    price: 4500,
+    category: 'Handyman',
+    icon: 'hammer',
+    place: 'Groningen',
+    address: 'Folkingestraat, Groningen',
+    coordinate: { latitude: 53.2148, longitude: 6.5676 },
+    client: 'Sanne Mulder',
+    description: 'A flat-pack wardrobe with two doors, still in the box. Bring your own screwdriver.',
   },
 ];
 

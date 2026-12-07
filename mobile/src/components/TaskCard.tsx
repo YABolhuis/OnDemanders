@@ -1,57 +1,43 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import * as Location from 'expo-location';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { type Coordinate, formatPrice, type Task } from '@/lib/tasks';
+import { formatKm, kilometres, useDevicePosition } from '@/lib/distance';
+import { formatPrice, type Task } from '@/lib/tasks';
 import { colors, fonts } from '@/theme';
-
-function kilometres(from: Coordinate, to: Coordinate) {
-  const radians = (degrees: number) => (degrees * Math.PI) / 180;
-  const dLat = radians(to.latitude - from.latitude);
-  const dLon = radians(to.longitude - from.longitude);
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(radians(from.latitude)) * Math.cos(radians(to.latitude)) * Math.sin(dLon / 2) ** 2;
-  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
-
-/** Only when location access was already given; the card never asks for it. */
-function useDistance(to: Coordinate) {
-  const [km, setKm] = useState<number | null>(null);
-  useEffect(() => {
-    let cancelled = false;
-    Location.getForegroundPermissionsAsync()
-      .then(({ granted }) => (granted ? Location.getLastKnownPositionAsync() : null))
-      .then((position) => {
-        if (!cancelled && position) setKm(kilometres(position.coords, to));
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, [to]);
-  return km;
-}
 
 export function TaskCard({
   task,
   accepted,
   onAccept,
+  distance,
+  distanceFrom,
 }: {
   task: Task;
   accepted: boolean;
   onAccept: () => void;
+  /** In km. Without it the card shows the distance from the device, when that is known. */
+  distance?: number | null;
+  /** What `distance` is measured from, e.g. "home". */
+  distanceFrom?: string;
 }) {
-  const km = useDistance(task.coordinate);
+  const position = useDevicePosition(distance == null);
+  const km = distance ?? (position ? kilometres(position, task.coordinate) : null);
   const [saved, setSaved] = useState(false);
 
   return (
     <View style={styles.card}>
       {km !== null && (
         <View style={styles.distance}>
-          <Ionicons name="location-outline" size={14} color={colors.ink} />
-          <Text style={styles.distanceText}>{km < 1 ? '< 1' : Math.round(km)} km</Text>
+          <Ionicons
+            name={distanceFrom === 'home' ? 'home-outline' : 'location-outline'}
+            size={14}
+            color={colors.ink}
+          />
+          <Text style={styles.distanceText}>
+            {formatKm(km)}
+            {distanceFrom ? ` from ${distanceFrom}` : ''}
+          </Text>
         </View>
       )}
       <Text style={styles.address} numberOfLines={1}>

@@ -253,6 +253,8 @@ type Work = {
   balances: Record<AccountMode, number>;
   posted: PostedTask[];
   readNotifications: string[];
+  /** Task ids the user marked with a heart. */
+  favourites: string[];
 };
 
 const EMPTY: Work = {
@@ -263,6 +265,7 @@ const EMPTY: Work = {
   balances: { freelancer: 0, client: 2500 },
   posted: [],
   readNotifications: [],
+  favourites: [],
 };
 
 type TasksState = Work & {
@@ -275,6 +278,7 @@ type TasksState = Work & {
   /** False when the client balance can't cover the price. */
   postTask: (task: Omit<PostedTask, 'id' | 'postedAt'>) => boolean;
   markNotificationsRead: (ids: string[]) => void;
+  toggleFavourite: (taskId: string) => void;
 };
 
 const TasksContext = createContext<TasksState | null>(null);
@@ -403,6 +407,17 @@ export function TasksProvider({ children }: { children: ReactNode }) {
     [change],
   );
 
+  const toggleFavourite = useCallback(
+    (taskId: string) =>
+      change((data) => ({
+        ...data,
+        favourites: data.favourites.includes(taskId)
+          ? data.favourites.filter((id) => id !== taskId)
+          : [...data.favourites, taskId],
+      })),
+    [change],
+  );
+
   const value = useMemo(
     () => ({
       ...work.data,
@@ -413,8 +428,19 @@ export function TasksProvider({ children }: { children: ReactNode }) {
       setMode,
       postTask,
       markNotificationsRead,
+      toggleFavourite,
     }),
-    [work.data, accept, send, updateWorkflow, addToBalance, setMode, postTask, markNotificationsRead],
+    [
+      work.data,
+      accept,
+      send,
+      updateWorkflow,
+      addToBalance,
+      setMode,
+      postTask,
+      markNotificationsRead,
+      toggleFavourite,
+    ],
   );
 
   return <TasksContext.Provider value={value}>{children}</TasksContext.Provider>;

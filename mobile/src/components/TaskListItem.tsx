@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { FavouriteButton } from '@/components/FavouriteButton';
 import { formatKm } from '@/lib/distance';
 import { formatPrice, type Task } from '@/lib/tasks';
 import { colors, fonts } from '@/theme';
@@ -42,6 +43,7 @@ export function TaskListItem({
           </View>
           <Text style={styles.price}>{formatPrice(task.price)}</Text>
         </View>
+        <FavouriteButton task={task} />
         <Pressable
           onPress={onMenu}
           accessibilityRole="button"
@@ -88,7 +90,7 @@ const styles = StyleSheet.create({
   main: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: 14,
+    gap: 12,
   },
   thumb: {
     width: 64,

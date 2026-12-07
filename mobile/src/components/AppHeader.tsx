@@ -10,6 +10,8 @@ type Action = {
   icon: ComponentProps<typeof Ionicons>['name'];
   label: string;
   onPress?: () => void;
+  /** A count shown on the icon, hidden at 0. */
+  badge?: number;
 };
 
 export function AppHeader({ title, actions = [] }: { title: string; actions?: Action[] }) {
@@ -28,11 +30,16 @@ export function AppHeader({ title, actions = [] }: { title: string; actions?: Ac
               key={action.label}
               onPress={action.onPress}
               accessibilityRole="button"
-              accessibilityLabel={action.label}
+              accessibilityLabel={action.badge ? `${action.label}, ${action.badge}` : action.label}
               hitSlop={8}
               style={styles.action}
             >
               <Ionicons name={action.icon} size={23} color={colors.headerText} />
+              {!!action.badge && (
+                <View style={styles.badge}>
+                  <Text style={styles.badgeText}>{action.badge > 99 ? '99+' : action.badge}</Text>
+                </View>
+              )}
             </Pressable>
           ))}
         </View>
@@ -92,5 +99,24 @@ const styles = StyleSheet.create({
   },
   action: {
     marginLeft: 16,
+  },
+  badge: {
+    position: 'absolute',
+    top: -6,
+    right: -8,
+    minWidth: 18,
+    height: 18,
+    paddingHorizontal: 4,
+    borderRadius: 9,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1.5,
+    borderColor: colors.header,
+    backgroundColor: colors.primary,
+  },
+  badgeText: {
+    fontFamily: fonts.bodyBold,
+    fontSize: 10,
+    color: colors.primaryText,
   },
 });

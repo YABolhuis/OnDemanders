@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { FavouriteButton } from '@/components/FavouriteButton';
 import { formatKm, kilometres, useDevicePosition } from '@/lib/distance';
 import { formatPrice, type Task } from '@/lib/tasks';
 import { colors, fonts } from '@/theme';
@@ -23,7 +23,6 @@ export function TaskCard({
 }) {
   const position = useDevicePosition(distance == null);
   const km = distance ?? (position ? kilometres(position, task.coordinate) : null);
-  const [saved, setSaved] = useState(false);
 
   return (
     <View style={styles.card}>
@@ -56,14 +55,7 @@ export function TaskCard({
           </Text>
           <Text style={styles.price}>{formatPrice(task.price)}</Text>
         </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={saved ? 'Remove bookmark' : 'Bookmark'}
-          hitSlop={8}
-          onPress={() => setSaved(!saved)}
-        >
-          <Ionicons name={saved ? 'bookmark' : 'bookmark-outline'} size={22} color={colors.ink} />
-        </Pressable>
+        <FavouriteButton task={task} />
         <Pressable accessibilityRole="button" accessibilityLabel="More" hitSlop={8}>
           <Ionicons name="ellipsis-vertical" size={20} color={colors.ink} />
         </Pressable>

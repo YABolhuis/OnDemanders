@@ -26,23 +26,50 @@ function project(latitude: number, longitude: number, zoom: number) {
   };
 }
 
-/** Groups the points that would overlap at this web-map zoom level. */
-export function clusterPoints(points: MapPoint[], zoom: number): Cluster[] {
-  const projected = points.map((point) => ({ point, ...project(point.latitude, point.longitude, zoom) }));
-  const taken = new Set<string>();
-  const clusters: Cluster[] = [];
+type Group = { members: MapPoint[]; x: number; y: number };
 
-  for (const seed of projected) {
-    if (taken.has(seed.point.id)) continue;
-    const members = projected.filter(
-      (other) => !taken.has(other.point.id) && Math.hypot(other.x - seed.x, other.y - seed.y) <= RADIUS_PX,
-    );
-    members.forEach((member) => taken.add(member.point.id));
-    const latitudes = members.map((member) => member.point.latitude);
-    const longitudes = members.map((member) => member.point.longitude);
-    clusters.push({
-      key: members.map((member) => member.point.id).join('|'),
-      ids: members.map((member) => member.point.id),
+/**
+ * Groups the points that would overlap at this web-map zoom level by merging the two closest groups
+ * until none are within `RADIUS_PX`, so the result doesn't depend on the order of the points. That
+ * is cubic in the number of points, which is fine for a few hundred pins.
+ */
+export function clusterPoints(points: MapPoint[], zoom: number): Cluster[] {
+  const groups: Group[] = points.map((point) => ({
+    members: [point],
+    ...project(point.latitude, point.longitude, zoom),
+  }));
+
+  for (;;) {
+    let closest: [number, number] | null = null;
+    let best = RADIUS_PX;
+    for (let a = 0; a < groups.length; a += 1) {
+      for (let b = a + 1; b < groups.length; b += 1) {
+        const distance = Math.hypot(groups[a].x - groups[b].x, groups[a].y - groups[b].y);
+        if (distance <= best) {
+          best = distance;
+          closest = [a, b];
+        }
+      }
+    }
+    if (!closest) break;
+    const [a, b] = closest;
+    const [first, second] = [groups[a], groups[b]];
+    const total = first.members.length + second.members.length;
+    groups[a] = {
+      members: [...first.members, ...second.members],
+      x: (first.x * first.members.length + second.x * second.members.length) / total,
+      y: (first.y * first.members.length + second.y * second.members.length) / total,
+    };
+    groups.splice(b, 1);
+  }
+
+  return groups.map(({ members }) => {
+    const ids = members.map((member) => member.id).sort();
+    const latitudes = members.map((member) => member.latitude);
+    const longitudes = members.map((member) => member.longitude);
+    return {
+      key: ids.join('|'),
+      ids,
       latitude: latitudes.reduce((sum, value) => sum + value, 0) / members.length,
       longitude: longitudes.reduce((sum, value) => sum + value, 0) / members.length,
       bounds: {
@@ -51,9 +78,8 @@ export function clusterPoints(points: MapPoint[], zoom: number): Cluster[] {
         east: Math.max(...longitudes),
         west: Math.min(...longitudes),
       },
-    });
-  }
-  return clusters;
+    };
+  });
 }
 
 /** True when zooming in can't pull the cluster apart any further, so a tap should show its tasks. */

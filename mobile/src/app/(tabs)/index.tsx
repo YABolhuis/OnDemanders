@@ -1,68 +1,63 @@
 import { router } from 'expo-router';
-import { type ComponentProps, useMemo, useState } from 'react';
-import { FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useMemo, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { AppHeader } from '@/components/AppHeader';
-import { BottomSheet } from '@/components/BottomSheet';
 import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
 import { OpenBriefcase } from '@/components/Illustrations';
-import { TaskCard } from '@/components/TaskCard';
-import { TaskListItem } from '@/components/TaskListItem';
-import { kilometres, useDevicePosition } from '@/lib/distance';
-import { usePreferences } from '@/lib/preferences';
-import { type Task, TASKS, useTasks } from '@/lib/tasks';
+import { SearchHeader } from '@/components/SearchHeader';
+import { TaskList } from '@/components/TaskList';
+import { useKeyboardHeight } from '@/lib/keyboard';
+import { matchesSearch, nearestFirst, useTaskOrigin } from '@/lib/nearby';
+import { TASKS, useTasks } from '@/lib/tasks';
 import { colors, fonts } from '@/theme';
 
 const editProfile = () => router.push('/profile');
 
-type Listed = { task: Task; km: number | null };
-
 export default function AvailableTasksScreen() {
-  const { accepted, accept } = useTasks();
-  const { home, radiusKm } = usePreferences();
-  const device = useDevicePosition(!home);
-  const origin = home ?? device;
-  const [details, setDetails] = useState<Listed | null>(null);
-  const [detailsOpen, setDetailsOpen] = useState(false);
-  const [menuTask, setMenuTask] = useState<Listed | null>(null);
-  const [menuOpen, setMenuOpen] = useState(false);
+  const { favourites } = useTasks();
+  const { home, radiusKm, origin } = useTaskOrigin();
+  const keyboard = useKeyboardHeight();
+  const [searching, setSearching] = useState(false);
+  const [query, setQuery] = useState('');
+  const search = query.trim();
 
-  const tasks = useMemo<Listed[]>(() => {
-    const measured = TASKS.map((task) => ({
-      task,
-      km: origin ? kilometres(origin, task.coordinate) : null,
-    }));
-    if (!origin) return measured;
-    return measured
-      .filter(({ km }) => !home || (km ?? 0) <= radiusKm)
-      .sort((a, b) => (a.km ?? 0) - (b.km ?? 0));
-  }, [origin, home, radiusKm]);
+  const closeSearch = useCallback(() => {
+    setSearching(false);
+    setQuery('');
+  }, []);
 
-  const openDetails = (item: Listed) => {
-    setDetails(item);
-    setDetailsOpen(true);
-  };
-
-  const menuActions: { icon: ComponentProps<typeof Ionicons>['name']; label: string; run: (task: Listed) => void }[] = [
-    { icon: 'document-text-outline', label: 'View details', run: openDetails },
-    {
-      icon: 'map-outline',
-      label: 'Show on map',
-      run: ({ task }) => router.navigate({ pathname: '/explore', params: { task: task.id } }),
-    },
-  ];
+  const nearby = useMemo(
+    () => nearestFirst(TASKS, origin).filter(({ km }) => !home || (km ?? 0) <= radiusKm),
+    [origin, home, radiusKm],
+  );
+  const tasks = useMemo(() => nearby.filter(({ task }) => matchesSearch(task, search)), [nearby, search]);
 
   return (
     <View style={styles.screen}>
-      <AppHeader
-        title="Available Tasks"
-        actions={[
-          { icon: 'bookmark-outline', label: 'Saved tasks' },
-          { icon: 'search-outline', label: 'Search' },
-        ]}
-      />
+      {searching ? (
+        <SearchHeader
+          value={query}
+          onChangeText={setQuery}
+          onClose={closeSearch}
+          placeholder="Search tasks, places, categories"
+        />
+      ) : (
+        <AppHeader
+          title="Available Tasks"
+          actions={[
+            {
+              icon: 'heart-outline',
+              label: 'Favourite tasks',
+              badge: favourites.length,
+              onPress: () => router.push('/favourites'),
+            },
+            { icon: 'search-outline', label: 'Search', onPress: () => setSearching(true) },
+          ]}
+        />
+      )}
       <View style={styles.filterBar}>
         <Pressable
           onPress={editProfile}
@@ -87,7 +82,7 @@ export default function AvailableTasksScreen() {
         </Text>
       </View>
 
-      {!home && (
+      {!home && !searching && (
         <Pressable
           onPress={editProfile}
           accessibilityRole="button"
@@ -106,86 +101,37 @@ export default function AvailableTasksScreen() {
         </Pressable>
       )}
 
-      {tasks.length === 0 ? (
-        <EmptyState
-          illustration={<OpenBriefcase />}
-          title={home ? `No tasks within ${radiusKm} km` : 'No Tasks Available'}
-          subtitle={
-            home
-              ? `There are no tasks within ${radiusKm} km of ${home.label} right now. Try a larger radius.`
-              : 'Try adjusting your filters.'
-          }
-        >
-          {home && <Button label="Change radius" onPress={editProfile} style={styles.emptyButton} />}
-        </EmptyState>
+      {tasks.length > 0 ? (
+        <TaskList items={tasks} fromHome={!!home} bottomInset={keyboard} />
       ) : (
-        <FlatList
-          data={tasks}
-          keyExtractor={({ task }) => task.id}
-          style={styles.list}
-          contentContainerStyle={styles.listContent}
-          ItemSeparatorComponent={Gap}
-          renderItem={({ item }) => (
-            <TaskListItem
-              task={item.task}
-              km={item.km}
-              accepted={accepted.includes(item.task.id)}
-              onPress={() => openDetails(item)}
-              onMenu={() => {
-                setMenuTask(item);
-                setMenuOpen(true);
-              }}
+        <View style={[styles.empty, { paddingBottom: keyboard }]}>
+          {search && nearby.length > 0 ? (
+            <EmptyState
+              illustration={<Ionicons name="search" size={44} color={colors.muted} />}
+              title={`No tasks match "${search}"`}
+              subtitle={
+                home
+                  ? `Try another word, or look further than ${radiusKm} km from home.`
+                  : 'Try another word, like a place or a category.'
+              }
             />
+          ) : (
+            <EmptyState
+              illustration={<OpenBriefcase />}
+              title={home ? `No tasks within ${radiusKm} km` : 'No Tasks Available'}
+              subtitle={
+                home
+                  ? `There are no tasks within ${radiusKm} km of ${home.label} right now. Try a larger radius.`
+                  : 'Try adjusting your filters.'
+              }
+            >
+              {home && <Button label="Change radius" onPress={editProfile} style={styles.emptyButton} />}
+            </EmptyState>
           )}
-        />
+        </View>
       )}
-
-      <BottomSheet visible={detailsOpen} onClose={() => setDetailsOpen(false)}>
-        {details && (
-          <>
-            <Text style={styles.sheetTitle}>{details.task.place}</Text>
-            <ScrollView showsVerticalScrollIndicator={false}>
-              <TaskCard
-                task={details.task}
-                accepted={accepted.includes(details.task.id)}
-                onAccept={() => accept(details.task.id)}
-                distance={details.km}
-                distanceFrom={home ? 'home' : undefined}
-              />
-            </ScrollView>
-          </>
-        )}
-      </BottomSheet>
-
-      <BottomSheet visible={menuOpen} onClose={() => setMenuOpen(false)} fit>
-        {menuTask && (
-          <>
-            <Text style={styles.sheetTitle} numberOfLines={1}>
-              {menuTask.task.title}
-            </Text>
-            {menuActions.map((action) => (
-              <Pressable
-                key={action.label}
-                accessibilityRole="button"
-                onPress={() => {
-                  setMenuOpen(false);
-                  action.run(menuTask);
-                }}
-                style={({ pressed }) => [styles.menuRow, pressed && styles.pressed]}
-              >
-                <Ionicons name={action.icon} size={21} color={colors.ink} />
-                <Text style={styles.menuLabel}>{action.label}</Text>
-              </Pressable>
-            ))}
-          </>
-        )}
-      </BottomSheet>
     </View>
   );
-}
-
-function Gap() {
-  return <View style={styles.gap} />;
 }
 
 const styles = StyleSheet.create({
@@ -271,37 +217,13 @@ const styles = StyleSheet.create({
   pressed: {
     opacity: 0.8,
   },
-  list: {
-    backgroundColor: colors.input,
-  },
-  listContent: {
-    paddingTop: 8,
-    paddingBottom: 8,
-  },
-  gap: {
-    height: 8,
+  empty: {
+    flex: 1,
   },
   emptyButton: {
     alignSelf: 'center',
     height: 42,
     marginTop: 18,
     paddingHorizontal: 24,
-  },
-  sheetTitle: {
-    marginBottom: 14,
-    fontFamily: fonts.title,
-    fontSize: 15,
-    color: colors.muted,
-  },
-  menuRow: {
-    height: 52,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-  },
-  menuLabel: {
-    fontFamily: fonts.body,
-    fontSize: 15,
-    color: colors.ink,
   },
 });

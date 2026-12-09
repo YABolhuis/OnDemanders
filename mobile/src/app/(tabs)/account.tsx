@@ -11,6 +11,7 @@ import { usePreferences } from '@/lib/preferences';
 import { useSession } from '@/lib/session';
 import { type AccountMode, formatPrice, useTasks } from '@/lib/tasks';
 import { supabase } from '@/lib/supabase';
+import { useVerification } from '@/lib/verification';
 import { colors, fonts } from '@/theme';
 
 function signOut() {
@@ -23,7 +24,12 @@ const MENU: { icon: ComponentProps<typeof Ionicons>['name']; label: string; onPr
   { icon: 'list-outline', label: 'Activity Log' },
   { icon: 'ribbon-outline', label: 'OnDemanders Pro' },
   { icon: 'documents-outline', label: 'Documents' },
-  { icon: 'paper-plane-outline', label: 'Invite a Friend' },
+  {
+    icon: 'shield-checkmark-outline',
+    label: 'Verify Account',
+    onPress: () => router.push('/verify'),
+  },
+  { icon: 'paper-plane-outline', label: 'Invite a Friend', onPress: () => router.push('/referrals') },
   { icon: 'help-buoy-outline', label: 'Help & Support' },
   { icon: 'log-out-outline', label: 'Logout', onPress: signOut },
 ];
@@ -35,6 +41,7 @@ const MODES: { value: AccountMode; label: string; icon: ComponentProps<typeof Io
 
 export default function AccountScreen() {
   const { session } = useSession();
+  const { verified } = useVerification();
   const user = session?.user;
   const email = user?.email ?? '';
   const name =
@@ -144,6 +151,11 @@ export default function AccountScreen() {
             >
               <Ionicons name={item.icon} size={21} color={colors.ink} />
               <Text style={styles.menuLabel}>{item.label}</Text>
+              {item.label === 'Verify Account' && (
+                <Text style={[styles.menuStatus, verified && styles.menuStatusDone]}>
+                  {verified ? 'Verified' : 'Not verified'}
+                </Text>
+              )}
               <Ionicons name="chevron-forward" size={18} color={colors.ink} />
             </Pressable>
           ))}
@@ -309,5 +321,14 @@ const styles = StyleSheet.create({
     fontFamily: fonts.body,
     fontSize: 15,
     color: colors.ink,
+  },
+  menuStatus: {
+    marginRight: 8,
+    fontFamily: fonts.bodyBold,
+    fontSize: 13,
+    color: colors.price,
+  },
+  menuStatusDone: {
+    color: colors.primary,
   },
 });

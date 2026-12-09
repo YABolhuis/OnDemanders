@@ -1,10 +1,9 @@
-import { type ComponentProps, useEffect } from 'react';
+import { type ComponentProps } from 'react';
 import { Tabs } from 'expo-router';
 import { StyleSheet } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
-import { useNotifications, welcomeOnce } from '@/lib/notifications';
-import { useSession } from '@/lib/session';
+import { useNotifications } from '@/lib/notifications';
 import { useTasks } from '@/lib/tasks';
 import { colors, fonts } from '@/theme';
 
@@ -24,13 +23,7 @@ function tabIcon(outline: IconName, filled: IconName) {
 
 export default function TabsLayout() {
   const client = useTasks().mode === 'client';
-  const { session } = useSession();
   const { unread } = useNotifications();
-  const user = session?.user;
-
-  useEffect(() => {
-    welcomeOnce(user);
-  }, [user]);
 
   return (
     <Tabs

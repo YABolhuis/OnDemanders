@@ -252,7 +252,6 @@ type Work = {
   /** In cents. Mock amounts until payments exist. */
   balances: Record<AccountMode, number>;
   posted: PostedTask[];
-  readNotifications: string[];
   /** Task ids the user marked with a heart. */
   favourites: string[];
 };
@@ -264,7 +263,6 @@ const EMPTY: Work = {
   mode: 'freelancer',
   balances: { freelancer: 0, client: 2500 },
   posted: [],
-  readNotifications: [],
   favourites: [],
 };
 
@@ -277,7 +275,6 @@ type TasksState = Work & {
   setMode: (mode: AccountMode) => void;
   /** False when the client balance can't cover the price. */
   postTask: (task: Omit<PostedTask, 'id' | 'postedAt'>) => boolean;
-  markNotificationsRead: (ids: string[]) => void;
   toggleFavourite: (taskId: string) => void;
 };
 
@@ -396,17 +393,6 @@ export function TasksProvider({ children }: { children: ReactNode }) {
     [change, work.data.balances.client],
   );
 
-  const markNotificationsRead = useCallback(
-    (ids: string[]) =>
-      change((data) => {
-        const unread = ids.filter((id) => !data.readNotifications.includes(id));
-        return unread.length
-          ? { ...data, readNotifications: [...data.readNotifications, ...unread] }
-          : data;
-      }),
-    [change],
-  );
-
   const toggleFavourite = useCallback(
     (taskId: string) =>
       change((data) => ({
@@ -427,7 +413,6 @@ export function TasksProvider({ children }: { children: ReactNode }) {
       addToBalance,
       setMode,
       postTask,
-      markNotificationsRead,
       toggleFavourite,
     }),
     [
@@ -438,7 +423,6 @@ export function TasksProvider({ children }: { children: ReactNode }) {
       addToBalance,
       setMode,
       postTask,
-      markNotificationsRead,
       toggleFavourite,
     ],
   );

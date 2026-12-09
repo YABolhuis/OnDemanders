@@ -8,6 +8,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { ChatBubbles } from '@/components/Illustrations';
 import { TopTabs } from '@/components/TopTabs';
 import { useNotifications } from '@/lib/notifications';
+import { shareInvite, useReferralDashboard } from '@/lib/referral';
 import { type Task, taskById, useTasks } from '@/lib/tasks';
 import { colors, fonts } from '@/theme';
 
@@ -27,8 +28,9 @@ function when(at: number) {
 
 export default function InboxScreen() {
   const [tab, setTab] = useState<Tab>('messages');
-  const { accepted, messages, markNotificationsRead } = useTasks();
-  const { notifications, unread } = useNotifications();
+  const { accepted, messages } = useTasks();
+  const { notifications, unread, markRead } = useNotifications();
+  const { dashboard } = useReferralDashboard();
   const unreadIds = unread.map((item) => item.id);
   const unreadKey = unreadIds.join(',');
 
@@ -37,8 +39,8 @@ export default function InboxScreen() {
   useFocusEffect(
     useCallback(() => {
       if (tab !== 'notifications' || !unreadKey) return;
-      return () => markNotificationsRead(unreadKey.split(','));
-    }, [tab, unreadKey, markNotificationsRead]),
+      return () => markRead(unreadKey.split(','));
+    }, [tab, unreadKey, markRead]),
   );
   const chats = accepted
     .map(taskById)
@@ -104,8 +106,19 @@ export default function InboxScreen() {
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => {
             const isUnread = unreadIds.includes(item.id);
+            const referral = item.kind === 'invite' || item.kind === 'referral_reward';
             return (
-              <View style={[styles.row, styles.notification, isUnread && styles.unread]}>
+              <Pressable
+                accessibilityRole={referral ? 'button' : undefined}
+                disabled={!referral}
+                onPress={() => router.push('/referrals')}
+                style={({ pressed }) => [
+                  styles.row,
+                  styles.notification,
+                  isUnread && styles.unread,
+                  pressed && styles.pressed,
+                ]}
+              >
                 <View style={styles.notificationIcon}>
                   <Ionicons name={item.icon} size={22} color={colors.primaryText} />
                 </View>
@@ -117,9 +130,20 @@ export default function InboxScreen() {
                     <Text style={styles.time}>{when(item.at)}</Text>
                   </View>
                   <Text style={styles.body}>{item.body}</Text>
+                  {item.action === 'share_and_earn' && (
+                    <Pressable
+                      accessibilityRole="button"
+                      disabled={!dashboard}
+                      onPress={() => dashboard && shareInvite(dashboard.referral_code)}
+                      style={({ pressed }) => [styles.action, pressed && styles.pressed]}
+                    >
+                      <Ionicons name="share-social" size={16} color={colors.primaryText} />
+                      <Text style={styles.actionText}>{item.actionLabel ?? 'Share & Earn'}</Text>
+                    </Pressable>
+                  )}
                 </View>
                 {isUnread && <View style={styles.dot} accessibilityLabel="Unread" />}
-              </View>
+              </Pressable>
             );
           }}
         />
@@ -217,6 +241,22 @@ const styles = StyleSheet.create({
     marginTop: 6,
     borderRadius: 5,
     backgroundColor: colors.primary,
+  },
+  action: {
+    marginTop: 10,
+    alignSelf: 'flex-start',
+    height: 36,
+    paddingHorizontal: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    borderRadius: 6,
+    backgroundColor: colors.price,
+  },
+  actionText: {
+    fontFamily: fonts.bodyBold,
+    fontSize: 14,
+    color: colors.primaryText,
   },
   preview: {
     fontFamily: fonts.body,

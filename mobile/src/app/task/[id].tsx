@@ -1,11 +1,22 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { type ComponentProps, useState } from 'react';
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Alert,
+  Linking,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BottomSheet } from '@/components/BottomSheet';
 import { MiniMap } from '@/components/MiniMap';
+import { useVerificationGate } from '@/components/VerifyPrompt';
+import { unlockContact, useContactOptions } from '@/lib/contact';
 import { formatKm, kilometres } from '@/lib/distance';
 import { useTaskOrigin } from '@/lib/nearby';
 import { formatPrice, taskById, useTasks } from '@/lib/tasks';
@@ -28,12 +39,50 @@ export default function TaskDetailsScreen() {
   const { accepted, accept, favourites, toggleFavourite, mode } = useTasks();
   const { origin } = useTaskOrigin();
   const [instructionsOpen, setInstructionsOpen] = useState(false);
+  const { options, reload } = useContactOptions(task?.id);
+  const { guard, prompt } = useVerificationGate();
+  const [unlocking, setUnlocking] = useState<'credit' | 'fee' | null>(null);
 
   if (!task) {
     return <Redirect href="/" />;
   }
 
-  const isAccepted = accepted.includes(task.id);
+  const isAccepted = accepted.includes(task.id) || !!options?.unlocked;
+  const fee = options ? formatPrice(options.contact_fee_cents) : null;
+
+  async function respond(useCredit: boolean) {
+    if (!task) return;
+    setUnlocking(useCredit ? 'credit' : 'fee');
+    const result = await unlockContact(task.id, useCredit);
+    setUnlocking(null);
+    reload();
+    if (!result.ok) {
+      Alert.alert("Couldn't accept the task", result.message);
+      return;
+    }
+    accept(task.id);
+  }
+
+  function acceptWithFee() {
+    guard(() => {
+      if (!fee) return respond(false);
+      Alert.alert(
+        'Accept this task?',
+        `A contact fee of ${fee} will be charged to unlock the client's contact details.`,
+        [
+          { text: 'Cancel', style: 'cancel' },
+          { text: `Accept · ${fee}`, onPress: () => respond(false) },
+        ],
+      );
+    });
+  }
+
+  const creditNote =
+    options && !options.credit_eligible && options.available_credits > 0
+      ? options.credit_ineligible_reason === 'task_not_eligible'
+        ? `Free credits cover contact fees up to ${formatPrice(options.max_contact_fee_cents)}.`
+        : "You've used the maximum free credits for this month."
+      : null;
   const favourite = favourites.includes(task.id);
   const km = origin ? kilometres(origin, task.coordinate) : null;
   const instructions = steps(task.description);
@@ -151,16 +200,68 @@ export default function TaskDetailsScreen() {
               <Text style={[styles.actionText, styles.chatText]}>Open chat</Text>
             </Pressable>
           </View>
+        ) : options?.credit_eligible ? (
+          <View style={styles.choices}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityHint="No contact fee is charged"
+              disabled={unlocking !== null}
+              onPress={() => guard(() => respond(true))}
+              style={({ pressed }) => [styles.action, styles.creditAction, pressed && styles.pressed]}
+            >
+              {unlocking === 'credit' ? (
+                <ActivityIndicator color={colors.primaryText} />
+              ) : (
+                <>
+                  <Ionicons name="gift" size={19} color={colors.primaryText} />
+                  <Text style={styles.actionText}>Use free contact credit</Text>
+                </>
+              )}
+            </Pressable>
+            <Text style={styles.feeNote}>
+              No contact fee will be charged.{' '}
+              {options.available_credits === 1
+                ? 'You have 1 free credit.'
+                : `You have ${options.available_credits} free credits.`}
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              disabled={unlocking !== null}
+              onPress={acceptWithFee}
+              hitSlop={6}
+              style={({ pressed }) => [styles.payInstead, pressed && styles.pressed]}
+            >
+              {unlocking === 'fee' ? (
+                <ActivityIndicator color={colors.inkSoft} />
+              ) : (
+                <Text style={styles.payInsteadText}>Accept and pay the {fee} contact fee</Text>
+              )}
+            </Pressable>
+          </View>
         ) : (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => accept(task.id)}
-            style={({ pressed }) => [styles.action, styles.acceptAction, pressed && styles.pressed]}
-          >
-            <Text style={styles.actionText}>Accept Task</Text>
-          </Pressable>
+          <View style={styles.choices}>
+            <Pressable
+              accessibilityRole="button"
+              disabled={unlocking !== null}
+              onPress={acceptWithFee}
+              style={({ pressed }) => [styles.action, styles.acceptAction, pressed && styles.pressed]}
+            >
+              {unlocking ? (
+                <ActivityIndicator color={colors.primaryText} />
+              ) : (
+                <Text style={styles.actionText}>Accept Task</Text>
+              )}
+            </Pressable>
+            {fee && (
+              <Text style={styles.feeNote}>
+                Contact fee: {fee}
+                {creditNote ? `. ${creditNote}` : ''}
+              </Text>
+            )}
+          </View>
         )}
       </View>
+      {prompt}
 
       <BottomSheet visible={instructionsOpen} onClose={() => setInstructionsOpen(false)} fit>
         <Text style={styles.sheetTitle}>Task instructions</Text>
@@ -378,6 +479,29 @@ const styles = StyleSheet.create({
   },
   acceptAction: {
     backgroundColor: colors.price,
+  },
+  choices: {
+    gap: 8,
+  },
+  creditAction: {
+    backgroundColor: colors.primary,
+  },
+  feeNote: {
+    textAlign: 'center',
+    fontFamily: fonts.body,
+    fontSize: 13,
+    color: colors.inkSoft,
+  },
+  payInstead: {
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  payInsteadText: {
+    fontFamily: fonts.bodyBold,
+    fontSize: 14,
+    color: colors.inkSoft,
+    textDecorationLine: 'underline',
   },
   acceptedRow: {
     flexDirection: 'row',

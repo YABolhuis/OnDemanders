@@ -107,30 +107,35 @@ export default function InboxScreen() {
           renderItem={({ item }) => {
             const isUnread = unreadIds.includes(item.id);
             const referral = item.kind === 'invite' || item.kind === 'referral_reward';
+            // The action is a sibling of the card's pressable: buttons can't be nested on the web.
             return (
-              <Pressable
-                accessibilityRole={referral ? 'button' : undefined}
-                disabled={!referral}
-                onPress={() => router.push('/referrals')}
-                style={({ pressed }) => [
-                  styles.row,
-                  styles.notification,
-                  isUnread && styles.unread,
-                  pressed && styles.pressed,
-                ]}
-              >
-                <View style={styles.notificationIcon}>
-                  <Ionicons name={item.icon} size={22} color={colors.primaryText} />
-                </View>
-                <View style={styles.rowText}>
-                  <View style={styles.rowTop}>
-                    <Text style={styles.name} numberOfLines={1}>
-                      {item.title}
-                    </Text>
-                    <Text style={styles.time}>{when(item.at)}</Text>
+              <View style={[styles.notificationCard, isUnread && styles.unread]}>
+                <Pressable
+                  accessibilityRole={referral ? 'button' : undefined}
+                  disabled={!referral}
+                  onPress={() => router.push('/referrals')}
+                  style={({ pressed }) => [
+                    styles.row,
+                    styles.notification,
+                    pressed && styles.pressed,
+                  ]}
+                >
+                  <View style={styles.notificationIcon}>
+                    <Ionicons name={item.icon} size={22} color={colors.primaryText} />
                   </View>
-                  <Text style={styles.body}>{item.body}</Text>
-                  {item.action === 'share_and_earn' && (
+                  <View style={styles.rowText}>
+                    <View style={styles.rowTop}>
+                      <Text style={styles.name} numberOfLines={1}>
+                        {item.title}
+                      </Text>
+                      <Text style={styles.time}>{when(item.at)}</Text>
+                    </View>
+                    <Text style={styles.body}>{item.body}</Text>
+                  </View>
+                  {isUnread && <View style={styles.dot} accessibilityLabel="Unread" />}
+                </Pressable>
+                {item.action === 'share_and_earn' && (
+                  <View style={styles.actionRow}>
                     <Pressable
                       accessibilityRole="button"
                       disabled={!dashboard}
@@ -140,10 +145,9 @@ export default function InboxScreen() {
                       <Ionicons name="share-social" size={16} color={colors.primaryText} />
                       <Text style={styles.actionText}>{item.actionLabel ?? 'Share & Earn'}</Text>
                     </Pressable>
-                  )}
-                </View>
-                {isUnread && <View style={styles.dot} accessibilityLabel="Unread" />}
-              </Pressable>
+                  </View>
+                )}
+              </View>
             );
           }}
         />
@@ -214,8 +218,20 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: colors.primary,
   },
+  notificationCard: {
+    backgroundColor: colors.surface,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.line,
+  },
   notification: {
     alignItems: 'flex-start',
+    backgroundColor: 'transparent',
+    borderBottomWidth: 0,
+  },
+  actionRow: {
+    marginTop: -4,
+    paddingLeft: 72,
+    paddingBottom: 14,
   },
   unread: {
     backgroundColor: colors.primarySoft,
@@ -243,7 +259,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
   },
   action: {
-    marginTop: 10,
     alignSelf: 'flex-start',
     height: 36,
     paddingHorizontal: 14,

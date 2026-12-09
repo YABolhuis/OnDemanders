@@ -474,6 +474,7 @@ const styles = StyleSheet.create({
   },
   lineInput: {
     flex: 1,
+    minWidth: 0,
     height: 50,
     paddingVertical: 0,
     paddingHorizontal: 0,

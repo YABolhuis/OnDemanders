@@ -40,6 +40,29 @@ export function PersonIcon({ color, size = 18 }: IconProps) {
   );
 }
 
+export function PhoneIcon({ color, size = 18 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Rect x={6.5} y={2.5} width={11} height={19} rx={2.2} stroke={color} {...stroke} />
+      <Path d="M10.5 18.5h3" stroke={color} {...stroke} />
+    </Svg>
+  );
+}
+
+export function GiftIcon({ color, size = 18 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Rect x={3.5} y={8.5} width={17} height={4} rx={1} stroke={color} {...stroke} />
+      <Path d="M5 12.5v8h14v-8M12 8.5v12" stroke={color} {...stroke} />
+      <Path
+        d="M12 8.5S10.8 4 8.3 4a2.2 2.2 0 0 0 0 4.5H12zm0 0S13.2 4 15.7 4a2.2 2.2 0 0 1 0 4.5H12z"
+        stroke={color}
+        {...stroke}
+      />
+    </Svg>
+  );
+}
+
 export function CheckIcon({ color, size = 18 }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">

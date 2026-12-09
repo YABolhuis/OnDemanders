@@ -13,6 +13,7 @@ import {
 
 import { AppHeader } from '@/components/AppHeader';
 import { Button } from '@/components/Button';
+import { useVerificationGate } from '@/components/VerifyPrompt';
 import { useKeyboardHeight } from '@/lib/keyboard';
 import { formatPrice, parsePrice, useTasks } from '@/lib/tasks';
 import { colors, fonts } from '@/theme';
@@ -30,6 +31,7 @@ export default function PostTaskScreen() {
   const [price, setPrice] = useState('');
   const [address, setAddress] = useState('');
   const [notice, setNotice] = useState<Notice | null>(null);
+  const { guard, prompt } = useVerificationGate();
 
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
   const offset = useRef(0);
@@ -154,7 +156,12 @@ export default function PostTaskScreen() {
               <Text style={styles.noticeText}>{notice.text}</Text>
             </View>
           )}
-          <Button label="Post task" disabled={!complete} onPress={submit} style={styles.submit} />
+          <Button
+            label="Post task"
+            disabled={!complete}
+            onPress={() => guard(submit)}
+            style={styles.submit}
+          />
         </View>
 
         {posted.length > 0 && (
@@ -176,6 +183,7 @@ export default function PostTaskScreen() {
           </>
         )}
       </ScrollView>
+      {prompt}
     </View>
   );
 }

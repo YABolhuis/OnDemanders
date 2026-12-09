@@ -12,6 +12,7 @@ import { TaskList } from '@/components/TaskList';
 import { useKeyboardHeight } from '@/lib/keyboard';
 import { matchesSearch, nearestFirst, useTaskOrigin } from '@/lib/nearby';
 import { TASKS, useTasks } from '@/lib/tasks';
+import { useVerification } from '@/lib/verification';
 import { colors, fonts } from '@/theme';
 
 const editProfile = () => router.push('/profile');
@@ -19,6 +20,7 @@ const editProfile = () => router.push('/profile');
 export default function AvailableTasksScreen() {
   const { favourites } = useTasks();
   const { home, radiusKm, origin } = useTaskOrigin();
+  const { status, verified } = useVerification();
   const keyboard = useKeyboardHeight();
   const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState('');
@@ -98,6 +100,26 @@ export default function AvailableTasksScreen() {
             </Text>
           </View>
           <Ionicons name="chevron-forward" size={20} color={colors.primary} />
+        </Pressable>
+      )}
+
+      {status && !verified && !searching && (
+        <Pressable
+          onPress={() => router.push('/verify')}
+          accessibilityRole="button"
+          style={({ pressed }) => [styles.banner, styles.verifyBanner, pressed && styles.pressed]}
+        >
+          <View style={[styles.bannerIcon, styles.verifyIcon]}>
+            <Ionicons name="shield-checkmark" size={20} color={colors.primaryText} />
+          </View>
+          <View style={styles.bannerText}>
+            <Text style={styles.bannerTitle}>Verify your account</Text>
+            <Text style={styles.bannerBody}>
+              Verify your email address and phone number to respond to tasks and earn free contact
+              credits.
+            </Text>
+          </View>
+          <Ionicons name="chevron-forward" size={20} color={colors.price} />
         </Pressable>
       )}
 
@@ -198,6 +220,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.primary,
+  },
+  verifyBanner: {
+    borderColor: colors.price,
+    backgroundColor: '#FDEBE1',
+  },
+  verifyIcon: {
+    backgroundColor: colors.price,
   },
   bannerText: {
     flex: 1,

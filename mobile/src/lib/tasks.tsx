@@ -254,12 +254,15 @@ type Work = {
   posted: PostedTask[];
   /** Task ids the user marked with a heart. */
   favourites: string[];
+  /** When each chat was last open, to tell which have new messages from the client. */
+  chatReadAt: Record<string, number>;
 };
 
 const EMPTY: Work = {
   accepted: [],
   workflows: {},
   messages: {},
+  chatReadAt: {},
   mode: 'freelancer',
   balances: { freelancer: 0, client: 2500 },
   posted: [],
@@ -276,6 +279,9 @@ type TasksState = Work & {
   /** False when the client balance can't cover the price. */
   postTask: (task: Omit<PostedTask, 'id' | 'postedAt'>) => boolean;
   toggleFavourite: (taskId: string) => void;
+  markChatRead: (taskId: string) => void;
+  /** Accepted tasks whose chat has a message from the client the user hasn't seen. */
+  unreadChats: string[];
 };
 
 const TasksContext = createContext<TasksState | null>(null);
@@ -287,7 +293,14 @@ function storageKey(userId: string) {
 function load(userId: string): Work {
   try {
     const saved = localStorage.getItem(storageKey(userId));
-    return saved ? { ...EMPTY, ...(JSON.parse(saved) as Work) } : EMPTY;
+    if (!saved) return EMPTY;
+    const stored = JSON.parse(saved) as Partial<Work>;
+    const data = { ...EMPTY, ...stored };
+    // Chats from before read tracking existed count as read.
+    if (!stored.chatReadAt) {
+      data.chatReadAt = Object.fromEntries(Object.keys(data.messages).map((id) => [id, Date.now()]));
+    }
+    return data;
   } catch {
     return EMPTY;
   }
@@ -404,8 +417,24 @@ export function TasksProvider({ children }: { children: ReactNode }) {
     [change],
   );
 
-  const value = useMemo(
-    () => ({
+  const markChatRead = useCallback(
+    (taskId: string) =>
+      change((data) => {
+        const last = data.messages[taskId]?.at(-1);
+        if (!last || (data.chatReadAt[taskId] ?? 0) >= last.at) return data;
+        return { ...data, chatReadAt: { ...data.chatReadAt, [taskId]: last.at } };
+      }),
+    [change],
+  );
+
+  const value = useMemo(() => {
+    const { accepted, messages, chatReadAt } = work.data;
+    const unreadChats = accepted.filter((taskId) =>
+      (messages[taskId] ?? []).some(
+        (entry) => entry.from === 'contact' && entry.at > (chatReadAt[taskId] ?? 0),
+      ),
+    );
+    return {
       ...work.data,
       accept,
       send,
@@ -414,18 +443,20 @@ export function TasksProvider({ children }: { children: ReactNode }) {
       setMode,
       postTask,
       toggleFavourite,
-    }),
-    [
-      work.data,
-      accept,
-      send,
-      updateWorkflow,
-      addToBalance,
-      setMode,
-      postTask,
-      toggleFavourite,
-    ],
-  );
+      markChatRead,
+      unreadChats,
+    };
+  }, [
+    work.data,
+    accept,
+    send,
+    updateWorkflow,
+    addToBalance,
+    setMode,
+    postTask,
+    toggleFavourite,
+    markChatRead,
+  ]);
 
   return <TasksContext.Provider value={value}>{children}</TasksContext.Provider>;
 }

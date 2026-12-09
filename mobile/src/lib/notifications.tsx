@@ -49,6 +49,7 @@ type NotificationsState = {
   notifications: AppNotification[];
   unread: AppNotification[];
   markRead: (ids: string[]) => void;
+  refresh: () => void;
 };
 
 async function fetchNotifications() {
@@ -67,6 +68,7 @@ const NotificationsContext = createContext<NotificationsState>({
   notifications: [],
   unread: [],
   markRead: () => {},
+  refresh: () => {},
 });
 
 /**
@@ -83,27 +85,30 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     [loaded, userId],
   );
 
+  const refresh = useCallback(() => {
+    if (!userId) return;
+    fetchNotifications().then((rows) => rows && setLoaded({ userId, rows }));
+  }, [userId]);
+
   useEffect(() => {
     if (!userId) return;
-    const load = () =>
-      fetchNotifications().then((rows) => rows && setLoaded({ userId, rows }));
-    load();
+    refresh();
     const channel = supabase
       .channel(`notifications:${userId}`)
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'notifications', filter: `user_id=eq.${userId}` },
-        () => load(),
+        () => refresh(),
       )
       .subscribe();
     const foreground = AppState.addEventListener('change', (state) => {
-      if (state === 'active') load();
+      if (state === 'active') refresh();
     });
     return () => {
       supabase.removeChannel(channel);
       foreground.remove();
     };
-  }, [userId]);
+  }, [userId, refresh]);
 
   const markRead = useCallback((ids: string[]) => {
     if (!ids.length) return;
@@ -135,8 +140,13 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
         actionLabel: row.action_label,
       }),
     );
-    return { notifications, unread: notifications.filter((item) => !item.read), markRead };
-  }, [rows, markRead]);
+    return {
+      notifications,
+      unread: notifications.filter((item) => !item.read),
+      markRead,
+      refresh,
+    };
+  }, [rows, markRead, refresh]);
 
   return <NotificationsContext.Provider value={value}>{children}</NotificationsContext.Provider>;
 }

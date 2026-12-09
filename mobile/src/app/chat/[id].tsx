@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -15,7 +15,12 @@ const COMPOSER_HEIGHT = 56;
 export default function ChatScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const task = taskById(id);
-  const { accepted, messages, workflows, send, updateWorkflow } = useTasks();
+  const { accepted, messages, workflows, send, updateWorkflow, markChatRead } = useTasks();
+  const chatLength = task ? (messages[task.id]?.length ?? 0) : 0;
+
+  useEffect(() => {
+    if (task) markChatRead(task.id);
+  }, [task, chatLength, markChatRead]);
   const insets = useSafeAreaInsets();
   const keyboard = useKeyboardHeight();
   const [text, setText] = useState('');

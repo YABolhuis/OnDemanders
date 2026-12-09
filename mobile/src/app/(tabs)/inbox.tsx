@@ -27,21 +27,26 @@ function when(at: number) {
 }
 
 export default function InboxScreen() {
-  const [tab, setTab] = useState<Tab>('messages');
-  const { accepted, messages } = useTasks();
+  const { accepted, messages, unreadChats } = useTasks();
   const { notifications, unread, markRead } = useNotifications();
+  const [tab, setTab] = useState<Tab>(() =>
+    unread.length && !unreadChats.length ? 'notifications' : 'messages',
+  );
   const { dashboard } = useReferralDashboard();
-  const unreadIds = unread.map((item) => item.id);
-  const unreadKey = unreadIds.join(',');
+  const unreadKey = unread.map((item) => item.id).join(',');
+  // Read as soon as they are on screen, so the Inbox dot goes away, but highlighted until the
+  // person leaves the tab.
+  const [viewed, setViewed] = useState<string[]>([]);
 
-  // Notifications stay marked unread while they are on screen, and count as read once the person
-  // leaves the tab.
   useFocusEffect(
     useCallback(() => {
       if (tab !== 'notifications' || !unreadKey) return;
-      return () => markRead(unreadKey.split(','));
+      const ids = unreadKey.split(',');
+      setViewed((current) => [...new Set([...current, ...ids])]);
+      markRead(ids);
     }, [tab, unreadKey, markRead]),
   );
+  useFocusEffect(useCallback(() => () => setViewed([]), []));
   const chats = accepted
     .map(taskById)
     .filter((task): task is Task => !!task)
@@ -53,45 +58,59 @@ export default function InboxScreen() {
       <AppHeader title="Inbox" />
       <TopTabs
         tabs={[
-          { key: 'messages', label: 'Messages' },
+          { key: 'messages', label: 'Messages', badge: unreadChats.length },
           { key: 'notifications', label: 'Notifications', badge: unread.length },
         ]}
         active={tab}
-        onChange={setTab}
+        onChange={(next) => {
+          setViewed([]);
+          setTab(next);
+        }}
       />
       {tab === 'messages' ? (
         chats.length ? (
           <FlatList
             data={chats}
             keyExtractor={({ task }) => task.id}
-            renderItem={({ item: { task, last } }) => (
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => router.push({ pathname: '/chat/[id]', params: { id: task.id } })}
-                style={({ pressed }) => [styles.row, pressed && styles.pressed]}
-              >
-                <View style={styles.avatar}>
-                  <Text style={styles.avatarLetter}>{task.client.charAt(0)}</Text>
-                </View>
-                <View style={styles.rowText}>
-                  <View style={styles.rowTop}>
-                    <Text style={styles.name} numberOfLines={1}>
-                      {task.client}
-                    </Text>
-                    {last && <Text style={styles.time}>{time(last.at)}</Text>}
+            renderItem={({ item: { task, last } }) => {
+              const isUnread = unreadChats.includes(task.id);
+              return (
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => router.push({ pathname: '/chat/[id]', params: { id: task.id } })}
+                  style={({ pressed }) => [
+                    styles.row,
+                    isUnread && styles.unread,
+                    pressed && styles.pressed,
+                  ]}
+                  >
+                  <View style={styles.avatar}>
+                    <Text style={styles.avatarLetter}>{task.client.charAt(0)}</Text>
                   </View>
-                  <Text style={styles.task} numberOfLines={1}>
-                    {task.title}
-                  </Text>
-                  {last && (
-                    <Text style={styles.preview} numberOfLines={1}>
-                      {last.from === 'me' ? 'You: ' : ''}
-                      {last.text}
+                  <View style={styles.rowText}>
+                    <View style={styles.rowTop}>
+                      <Text style={styles.name} numberOfLines={1}>
+                        {task.client}
+                      </Text>
+                      {last && <Text style={styles.time}>{time(last.at)}</Text>}
+                    </View>
+                    <Text style={styles.task} numberOfLines={1}>
+                      {task.title}
                     </Text>
-                  )}
-                </View>
-              </Pressable>
-            )}
+                    {last && (
+                      <Text
+                        style={[styles.preview, isUnread && styles.previewUnread]}
+                        numberOfLines={1}
+                      >
+                        {last.from === 'me' ? 'You: ' : ''}
+                        {last.text}
+                      </Text>
+                    )}
+                  </View>
+                  {isUnread && <View style={styles.dot} accessibilityLabel="Unread" />}
+                </Pressable>
+              );
+            }}
           />
         ) : (
           <EmptyState
@@ -105,7 +124,7 @@ export default function InboxScreen() {
           data={notifications}
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => {
-            const isUnread = unreadIds.includes(item.id);
+            const isUnread = !item.read || viewed.includes(item.id);
             const referral = item.kind === 'invite' || item.kind === 'referral_reward';
             // The action is a sibling of the card's pressable: buttons can't be nested on the web.
             return (
@@ -277,5 +296,9 @@ const styles = StyleSheet.create({
     fontFamily: fonts.body,
     fontSize: 14,
     color: colors.inkSoft,
+  },
+  previewUnread: {
+    fontFamily: fonts.bodyBold,
+    color: colors.ink,
   },
 });

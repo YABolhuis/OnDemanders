@@ -8,10 +8,19 @@
     "scheme": "ondemanders",
     "userInterfaceStyle": "dark",
     "ios": {
-      "bundleIdentifier": "com.ondemanders.app"
+      "bundleIdentifier": "com.ondemanders.app",
+      "associatedDomains": ["applinks:www.ondemanders.com"]
     },
     "android": {
       "package": "com.ondemanders.app",
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [{ "scheme": "https", "host": "www.ondemanders.com", "pathPrefix": "/invite/" }],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ],
       "adaptiveIcon": {
         "backgroundColor": "#131413",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

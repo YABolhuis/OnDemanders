@@ -176,8 +176,8 @@ On a device, `adb shell pm get-app-links com.ondemanders.app` should show `verif
 
 - **App installed:** the link opens `mobile/src/app/invite/[code].tsx` (cold start or while
   running). Without an account the code is saved and the sign-up form is filled in. A signed-in
-  account asks the server; existing accounts see "Welcome back!" with an explanation instead of
-  a reward.
+  account asks the server; an existing account sees "Welcome back!" and "Invites are for new
+  accounts. You already have an OnDemanders account, so no referral reward applies."
 - **App not installed (Android):** the landing page links to Google Play with
   `&referrer=referral_code%3DCODE`. On first launch the app reads the Play Install Referrer
   (`expo-application`) and fills in the code.

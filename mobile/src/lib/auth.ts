@@ -18,6 +18,30 @@ export const messages = {
     en: 'Please enter your email address and password.',
     nl: 'Vul je e-mailadres en wachtwoord in.',
   },
+  missingName: {
+    en: 'Please enter your first and last name.',
+    nl: 'Vul je voor- en achternaam in.',
+  },
+  invalidPhone: {
+    en: "That doesn't look like a valid phone number. Check the country code too.",
+    nl: 'Dit lijkt geen geldig telefoonnummer. Controleer ook de landcode.',
+  },
+  termsRequired: {
+    en: 'Please agree to the Terms of Service and Privacy Policy to continue.',
+    nl: 'Ga akkoord met de Servicevoorwaarden en het Privacybeleid om verder te gaan.',
+  },
+  invalidReferralCode: {
+    en: "That referral code doesn't exist. Check it, or leave the field empty.",
+    nl: 'Deze verwijzingscode bestaat niet. Controleer de code of laat het veld leeg.',
+  },
+  selfReferral: {
+    en: "That's your own referral code. Leave the field empty to continue.",
+    nl: 'Dit is je eigen verwijzingscode. Laat het veld leeg om verder te gaan.',
+  },
+  saveFailed: {
+    en: "Your details couldn't be saved. Please try again.",
+    nl: 'Je gegevens konden niet worden opgeslagen. Probeer het opnieuw.',
+  },
   invalidCredentials: {
     en: 'The email address or password is incorrect.',
     nl: 'Het e-mailadres of wachtwoord is onjuist.',
@@ -102,10 +126,30 @@ export async function signInWithEmail(
 
 export type SignUpResult = { error: AuthMessage } | { confirmationSentTo: string };
 
-export async function signUpWithEmail(
-  email: string,
-  password: string,
-): Promise<SignUpResult> {
+export type SignUpDetails = {
+  firstName: string;
+  lastName: string;
+  email: string;
+  /** E.164; checked by the caller. */
+  phone: string;
+  password: string;
+  referralCode: string | null;
+  deviceId: string | null;
+};
+
+/**
+ * The details go along as user metadata. The database records the terms acceptance and attaches
+ * the referral code when the account is created; the phone number is verified later by SMS.
+ */
+export async function signUpWithEmail({
+  firstName,
+  lastName,
+  email,
+  phone,
+  password,
+  referralCode,
+  deviceId,
+}: SignUpDetails): Promise<SignUpResult> {
   if (!email || !password) return { error: messages.missingSignUpFields };
   if (!looksLikeEmail(email)) return { error: messages.invalidEmail };
   if (password.length < MIN_PASSWORD_LENGTH) return { error: messages.passwordTooShort };
@@ -113,7 +157,18 @@ export async function signUpWithEmail(
   const { error } = await supabase.auth.signUp({
     email,
     password,
-    options: { emailRedirectTo: authRedirectUrl },
+    options: {
+      emailRedirectTo: authRedirectUrl,
+      data: {
+        first_name: firstName,
+        last_name: lastName,
+        full_name: `${firstName} ${lastName}`,
+        phone,
+        terms_accepted: true,
+        ...(referralCode ? { referral_code: referralCode } : {}),
+        ...(deviceId ? { device_id: deviceId } : {}),
+      },
+    },
   });
 
   if (error) {

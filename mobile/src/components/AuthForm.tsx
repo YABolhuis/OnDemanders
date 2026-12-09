@@ -13,6 +13,7 @@ import {
 import {
   ActivityIndicator,
   Keyboard,
+  Linking,
   Pressable,
   ScrollView,
   type StyleProp,
@@ -30,12 +31,18 @@ import {
   CheckIcon,
   ChevronLeftIcon,
   EyeIcon,
+  GiftIcon,
   LockIcon,
   MailIcon,
   PersonIcon,
+  PhoneIcon,
 } from '@/components/AuthIcons';
+import { CountryCodePicker } from '@/components/CountryCodePicker';
 import { GoogleMark } from '@/components/GoogleMark';
 import type { AuthMessage } from '@/lib/auth';
+import { countryFlag } from '@/lib/countries';
+import { phoneCountry } from '@/lib/phone';
+import { PRIVACY_URL, TERMS_URL } from '@/lib/web';
 import { colors, fonts, radius } from '@/theme';
 
 /** Lets a field ask the screen to keep it above the keyboard once it is focused. */
@@ -152,7 +159,7 @@ export function AuthTitle({ children }: { children: string }) {
   );
 }
 
-const fieldIcons = { mail: MailIcon, lock: LockIcon, person: PersonIcon };
+const fieldIcons = { mail: MailIcon, lock: LockIcon, person: PersonIcon, gift: GiftIcon };
 
 /**
  * A field on a line, with an icon before it. `valid` shows a check after it; `password` hides what
@@ -212,6 +219,121 @@ export function LineField({
         </Pressable>
       )}
       <View style={[styles.underline, focused && styles.underlineFocused]} />
+    </View>
+  );
+}
+
+/** A phone number on a line, after a button that picks the country calling code. */
+export function PhoneField({
+  ref,
+  country,
+  onCountryChange,
+  valid,
+  onFocus,
+  onBlur,
+  ...props
+}: Omit<TextInputProps, 'keyboardType'> & {
+  ref?: RefObject<TextInputInstance | null>;
+  country: string;
+  onCountryChange: (code: string) => void;
+  valid?: boolean;
+}) {
+  const ownRef = useRef<TextInputInstance>(null);
+  const input = ref ?? ownRef;
+  const reveal = useContext(RevealContext);
+  const [focused, setFocused] = useState(false);
+  const [picking, setPicking] = useState(false);
+  const selected = phoneCountry(country);
+
+  return (
+    <View style={styles.lineField}>
+      <PhoneIcon color={focused ? colors.text : colors.authTextMuted} />
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Country code ${selected.name} ${selected.dialCode}`}
+        accessibilityHint="Choose the country of your phone number"
+        hitSlop={6}
+        onPress={() => {
+          Keyboard.dismiss();
+          setPicking(true);
+        }}
+        style={({ pressed }) => [styles.countryButton, pressed && styles.pressed]}
+      >
+        <Text style={styles.countryFlag}>{countryFlag(selected.code)}</Text>
+        <Text style={styles.countryDial}>{selected.dialCode}</Text>
+        <Text style={styles.countryCaret}>▾</Text>
+      </Pressable>
+      <TextInput
+        placeholder="Phone number"
+        {...props}
+        ref={input}
+        keyboardType="phone-pad"
+        autoComplete="tel"
+        textContentType="telephoneNumber"
+        placeholderTextColor={colors.authTextMuted}
+        selectionColor={colors.accent}
+        cursorColor={colors.text}
+        onFocus={(event) => {
+          setFocused(true);
+          reveal(input.current);
+          onFocus?.(event);
+        }}
+        onBlur={(event) => {
+          setFocused(false);
+          onBlur?.(event);
+        }}
+        style={styles.lineInput}
+      />
+      {valid && <CheckIcon color={colors.accent} />}
+      <View style={[styles.underline, focused && styles.underlineFocused]} />
+      <CountryCodePicker
+        visible={picking}
+        selected={selected.code}
+        onSelect={onCountryChange}
+        onClose={() => setPicking(false)}
+      />
+    </View>
+  );
+}
+
+/** The required agreement to the Terms of Service and Privacy Policy, which open on the website. */
+export function TermsCheckbox({
+  checked,
+  onChange,
+}: {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+}) {
+  return (
+    <View style={styles.terms}>
+      <Pressable
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked }}
+        accessibilityLabel="I agree to the Terms of Service and Privacy Policy"
+        hitSlop={10}
+        onPress={() => onChange(!checked)}
+        style={[styles.checkbox, checked && styles.checkboxChecked]}
+      >
+        {checked && <CheckIcon color={colors.primaryText} size={16} />}
+      </Pressable>
+      <Text style={styles.termsText} onPress={() => onChange(!checked)}>
+        I agree to the{' '}
+        <Text
+          accessibilityRole="link"
+          style={styles.termsLink}
+          onPress={() => Linking.openURL(TERMS_URL)}
+        >
+          Terms of Service
+        </Text>{' '}
+        and{' '}
+        <Text
+          accessibilityRole="link"
+          style={styles.termsLink}
+          onPress={() => Linking.openURL(PRIVACY_URL)}
+        >
+          Privacy Policy
+        </Text>
+      </Text>
     </View>
   );
 }
@@ -352,6 +474,7 @@ const styles = StyleSheet.create({
   },
   lineInput: {
     flex: 1,
+    minWidth: 0,
     height: 50,
     paddingVertical: 0,
     paddingHorizontal: 0,
@@ -370,6 +493,55 @@ const styles = StyleSheet.create({
   underlineFocused: {
     height: 2,
     backgroundColor: colors.text,
+  },
+  countryButton: {
+    height: 50,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  countryFlag: {
+    fontSize: 18,
+  },
+  countryDial: {
+    color: colors.text,
+    fontFamily: fonts.medium,
+    fontSize: 15,
+  },
+  countryCaret: {
+    color: colors.authTextMuted,
+    fontSize: 12,
+  },
+  terms: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 12,
+  },
+  checkbox: {
+    width: 22,
+    height: 22,
+    marginTop: 1,
+    borderRadius: 4,
+    borderWidth: 1.5,
+    borderColor: colors.authLine,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  checkboxChecked: {
+    borderColor: colors.primary,
+    backgroundColor: colors.primary,
+  },
+  termsText: {
+    flex: 1,
+    color: colors.authTextSoft,
+    fontFamily: fonts.regular,
+    fontSize: 14,
+    lineHeight: 22,
+  },
+  termsLink: {
+    color: colors.accent,
+    fontFamily: fonts.medium,
+    textDecorationLine: 'underline',
   },
   button: {
     height: 52,

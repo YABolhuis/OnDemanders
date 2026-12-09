@@ -1,36 +1,37 @@
-import { type ComponentProps, useEffect } from 'react';
-import { Tabs } from 'expo-router';
-import { StyleSheet } from 'react-native';
+import { type ComponentProps } from 'react';
+import { Tabs, useFocusEffect } from 'expo-router';
+import { StyleSheet, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
-import { useNotifications, welcomeOnce } from '@/lib/notifications';
-import { useSession } from '@/lib/session';
+import { useNotifications } from '@/lib/notifications';
 import { useTasks } from '@/lib/tasks';
-import { colors, fonts } from '@/theme';
+import { colors } from '@/theme';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
-function tabIcon(outline: IconName, filled: IconName) {
+function tabIcon(outline: IconName, filled: IconName, dot = false) {
   return function TabIcon({ focused }: { focused: boolean }) {
     return (
-      <Ionicons
-        name={focused ? filled : outline}
-        size={24}
-        color={focused ? colors.tabIconActive : colors.tabIcon}
-      />
+      <View>
+        <Ionicons
+          name={focused ? filled : outline}
+          size={24}
+          color={focused ? colors.tabIconActive : colors.tabIcon}
+        />
+        {dot && <View style={styles.dot} />}
+      </View>
     );
   };
 }
 
 export default function TabsLayout() {
-  const client = useTasks().mode === 'client';
-  const { session } = useSession();
-  const { unread } = useNotifications();
-  const user = session?.user;
+  const { mode, unreadChats } = useTasks();
+  const client = mode === 'client';
+  const { unread, refresh } = useNotifications();
+  const inboxDot = unread.length > 0 || unreadChats.length > 0;
 
-  useEffect(() => {
-    welcomeOnce(user);
-  }, [user]);
+  // Realtime keeps notifications current; this catches anything missed while on another screen.
+  useFocusEffect(refresh);
 
   return (
     <Tabs
@@ -73,9 +74,8 @@ export default function TabsLayout() {
         name="inbox"
         options={{
           title: 'Inbox',
-          tabBarIcon: tabIcon('chatbox-outline', 'chatbox'),
-          tabBarBadge: unread.length || undefined,
-          tabBarBadgeStyle: styles.badge,
+          tabBarAccessibilityLabel: inboxDot ? 'Inbox, new' : 'Inbox',
+          tabBarIcon: tabIcon('chatbox-outline', 'chatbox', inboxDot),
         }}
       />
       <Tabs.Screen
@@ -87,10 +87,15 @@ export default function TabsLayout() {
 }
 
 const styles = StyleSheet.create({
-  badge: {
-    backgroundColor: colors.primary,
-    color: colors.primaryText,
-    fontFamily: fonts.bodyBold,
-    fontSize: 11,
+  dot: {
+    position: 'absolute',
+    top: -3,
+    right: -5,
+    width: 14,
+    height: 14,
+    borderRadius: 7,
+    borderWidth: 2,
+    borderColor: colors.surface,
+    backgroundColor: colors.price,
   },
 });
